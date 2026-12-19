@@ -1,102 +1,96 @@
 import { useRef, useState } from "react";
 import type { Project } from "./projects";
-export function Gallery({
-  project,
-  index,
-  select,
-}: {
-  project: Project;
-  index: number;
-  select: (i: number) => void;
-}) {
-  const [full, expand] = useState(false);
+type Props = { project: Project; index: number; select: (i: number) => void };
+export function Gallery({ project, index, select }: Props) {
   const start = useRef([0, 0]);
-  const [src, label] = project.screens[index];
-  function step(d: number) {
-    select((index + d + project.screens.length) % project.screens.length);
+  const [full, expand] = useState(false);
+  const current = project.screens[index];
+  function step(n: number) {
+    select((index + project.screens.length + n) % project.screens.length);
+    expand(false);
   }
   return (
-    <div
-      className={"gallery" + (full ? " full" : "")}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          e.preventDefault();
-          step(e.key === "ArrowLeft" ? -1 : 1);
-        }
-      }}
-    >
+    <div className="gallery">
       <div className="tag">{project.title}</div>
       <p>{project.note}</p>
-      <div className="film">
-        <button
-          className="round"
-          aria-label="Предыдущий экран"
-          onClick={() => step(-1)}
-        >
-          ←
-        </button>
-        <button
-          className="picture"
-          aria-label={full ? "Уменьшить экран" : "Увеличить экран"}
-          onClick={() => expand(!full)}
-          onTouchStart={(e) => {
-            start.current = [e.touches[0].clientX, e.touches[0].clientY];
-          }}
-          onTouchEnd={(e) => {
-            const dx = e.changedTouches[0].clientX - start.current[0];
-            if (
-              !full &&
-              Math.abs(dx) > 50 &&
-              Math.abs(dx) >
-                Math.abs(e.changedTouches[0].clientY - start.current[1])
-            )
-              step(Math.sign(-dx));
-          }}
-        >
-          <img src={"./screens/" + src + ".webp"} alt={label} />
-        </button>
-        <button
-          className="round"
-          aria-label="Следующий экран"
-          onClick={() => step(1)}
-        >
-          →
-        </button>
-      </div>
-      <div className="caption" aria-live="polite">
-        {index + 1} / {project.screens.length}　{label}
-      </div>
-      <Strip
-        project={project}
-        select={(i) => {
-          select(i);
-          expand(false);
-        }}
-        index={index}
-      />
+      {!current ? (
+        <Strip project={project} select={select} />
+      ) : (
+        <>
+          <div className="galleryBar">
+            <button
+              className="all"
+              onClick={() => {
+                expand(false);
+                select(-1);
+              }}
+            >
+              ← Все экраны
+            </button>
+            <span aria-live="polite">
+              {index + 1} / {project.screens.length}　{current[1]}
+            </span>
+            <div>
+              <button
+                className="round"
+                aria-label="Предыдущий экран"
+                onClick={() => step(-1)}
+              >
+                ←
+              </button>
+              <button
+                className="round"
+                aria-label="Следующий экран"
+                onClick={() => step(1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
+          <button
+            key={current[0]}
+            className={"picture" + (full ? " full" : "")}
+            aria-label={full ? "Уменьшить экран" : "Увеличить экран"}
+            onClick={() => expand(!full)}
+            onTouchStart={(e) => {
+              start.current = [e.touches[0].clientX, e.touches[0].clientY];
+            }}
+            onTouchEnd={(e) => {
+              const dx = e.changedTouches[0].clientX - start.current[0];
+              if (
+                !full &&
+                Math.abs(dx) > 50 &&
+                Math.abs(dx) >
+                  Math.abs(e.changedTouches[0].clientY - start.current[1])
+              )
+                step(Math.sign(-dx));
+            }}
+          >
+            <img src={"./screens/" + current[0] + ".webp"} alt={current[1]} />
+          </button>
+        </>
+      )}
     </div>
   );
 }
-export function Strip({
-  project,
-  select,
-  index,
-}: {
-  project: Project;
-  select: (i: number) => void;
-  index?: number;
-}) {
+export function Strip({ project, select }: Omit<Props, "index">) {
   return (
-    <div className="strip">
-      {project.screens.map(([s, label], i) => (
-        <button
-          aria-label={label}
-          title={label}
-          key={s}
-          aria-pressed={index === i}
-          onClick={() => select(i)}
-        >
-          <img src={"./screens/" + s + ".webp"} alt="" />
+    <div
+      className={
+        "frames " + (project.title === "Taskbook" ? "phones" : "desktop")
+      }
+    >
+      {project.screens.map(([id, label], i) => (
+        <button key={id} onClick={() => select(i)}>
+          <img
+            alt=""
+            src={"./screens/" + id + ".webp"}
+            width={project.title === "Taskbook" ? 780 : 1440}
+            height={project.title === "Taskbook" ? 1688 : 900}
+          />
+          <span>
+            <b>0{i + 1}</b> {label}
+          </span>
         </button>
       ))}
     </div>

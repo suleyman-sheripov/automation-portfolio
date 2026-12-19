@@ -88,7 +88,7 @@ function Case({
   zoom,
 }: {
   project: Project;
-  zoom: (i: number) => void;
+  zoom: (i?: number) => void;
 }) {
   return (
     <div className="panel">
@@ -104,11 +104,11 @@ function Case({
         ))}
       </div>
       <Stack items={[...project.stack, ...project.extra]} />
-      <button className="view" onClick={() => zoom(0)}>
+      <button className="view" onClick={() => zoom(-1)}>
         Посмотреть экраны
       </button>
       <Link project={project} />
-      {project.title === "GOODSPORTS" && (
+      {project.title === "LinkScope" && (
         <a
           href={root + "goodsports-catalog/blob/main/reports/catalog-audit.md"}
           target="_blank"
@@ -128,7 +128,8 @@ export function App() {
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
-  const [index, select] = useState(0);
+  const [index, select] = useState(-1);
+  const [sequence, advance] = useState(0);
   const [reel, spin] = useState(false);
   const hero = active < 0,
     p = projects[Math.max(0, active)];
@@ -148,9 +149,10 @@ export function App() {
     if (!el.open) el.showModal();
     el.scrollTop = 0;
     el.querySelector("button")?.focus({ preventScroll: true });
-  }, [panel]);
+  }, [panel, index]);
   function choose(next: number, d = Math.sign(next - active)) {
     setIntro(false);
+    if (next !== active) advance((n) => n + 1);
     setDirection(d || 1);
     spin(hero && next === 0 && !reduced);
     setActive(next >= projects.length ? -1 : Math.max(-1, next));
@@ -165,7 +167,7 @@ export function App() {
     setIntro(false);
     setPanel(value);
   }
-  function zoom(i = 0) {
+  function zoom(i = -1) {
     select(i);
     if (Date.now() - swipe.current > 450) open("zoom");
   }
@@ -277,7 +279,13 @@ export function App() {
             </>
           )}
         </motion.article>
-        <Stage active={active} direction={direction} reel={reel} zoom={zoom} />
+        <Stage
+          sequence={sequence}
+          active={active}
+          direction={direction}
+          reel={reel}
+          zoom={zoom}
+        />
       </main>
       <footer>
         {hero ? (
@@ -319,7 +327,10 @@ export function App() {
                 <b>0{active + 1}</b>
                 <span className="meter">
                   <i
-                    style={{ transform: "translateX(" + active * 100 + "%)" }}
+                    style={{
+                      width: 100 / projects.length + "%",
+                      transform: "translateX(" + active * 100 + "%)",
+                    }}
                   />
                 </span>
                 <em>0{projects.length}</em>
@@ -360,15 +371,24 @@ export function App() {
         aria-label={panel === "contacts" ? "Контакты" : p.title}
         ref={modal}
         onKeyDown={(e) => {
-          if (
-            panel === "zoom" &&
-            e.target === modal.current?.querySelector("button") &&
-            ["ArrowLeft", "ArrowRight"].includes(e.key)
-          )
+          if (panel !== "zoom") return;
+          if (e.key === "Escape" && index >= 0) {
+            e.preventDefault();
+            select(-1);
+          }
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
             select(
-              (index + (e.key === "ArrowLeft" ? -1 : 1) + p.screens.length) %
-                p.screens.length,
+              index < 0
+                ? e.key === "ArrowRight"
+                  ? 0
+                  : p.screens.length - 1
+                : (index +
+                    (e.key === "ArrowLeft" ? -1 : 1) +
+                    p.screens.length) %
+                    p.screens.length,
             );
+          }
         }}
         onClose={() => setPanel(null)}
         onClick={(e) => {

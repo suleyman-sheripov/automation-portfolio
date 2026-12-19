@@ -67,7 +67,7 @@ function Viewer({ active, zoom }: { active: number; zoom: () => void }) {
     }
     function reset() {
       const home = Math.abs(yaw) + Math.abs(pitch) < 0.01;
-      const target = home ? [1.39, 0.77, -0.98, 1.03][active + 1] : 0;
+      const target = home ? [1.39, 0.77, -0.98, 1.03, 0.57][active + 1] : 0;
       const startYaw = yaw,
         startPitch = pitch,
         startTime = performance.now();
@@ -149,42 +149,157 @@ function Viewer({ active, zoom }: { active: number; zoom: () => void }) {
     </div>
   );
 }
-export function Stage({
-  active,
-  direction,
-  zoom,
-  reel,
-}: {
+
+import { useState } from "react";
+import { useSpring, useTransform, AnimatePresence } from "motion/react";
+import { phonePair, studioLights, orbit } from "./artwork";
+import { Laptop } from "./Laptop";
+const ornaments = orbit();
+function Materials() {
+  return (
+    <svg
+      style={{ position: "absolute" }}
+      width="0"
+      height="0"
+      aria-hidden="true"
+    >
+      <defs dangerouslySetInnerHTML={{ __html: studioLights }} />
+      <defs>
+        <linearGradient id="key" x2="0" y2="1">
+          <stop stopColor="#24242c" />
+          <stop offset="1" stopColor="#131319" />
+        </linearGradient>
+        <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.3" fill="#24242c" />
+        </pattern>
+        <clipPath id="panel">
+          <rect width="1000" height="625" rx="14" />
+        </clipPath>
+      </defs>
+    </svg>
+  );
+}
+
+type Props = {
+  sequence: number;
   active: number;
   direction: number;
   zoom: () => void;
   reel: boolean;
-}) {
+};
+export function Stage({ active, direction, zoom, reel, sequence }: Props) {
   const reduced = useReducedMotion();
+  const [interactive, toggle] = useState(false);
+  const [frame, setFrame] = useState(3);
+  useEffect(() => {
+    if (!reel) return;
+    setFrame(3);
+    const timers = [2, 1, 0].map((id, i) =>
+      setTimeout(() => setFrame(id), 250 + i * 266),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [reel]);
+  useEffect(() => toggle(false), [active]);
+  const view = reel ? frame : active;
+  const x = useSpring(0, { stiffness: 80, damping: 18 }),
+    y = useSpring(0, { stiffness: 80, damping: 18 });
+  const dx = useTransform(x, [-1, 1], [-13, 13]),
+    dy = useTransform(y, [-1, 1], [-10, 10]);
+  const real = active < 0 || interactive;
   return (
-    <div className="scene">
+    <div
+      className="scene"
+      onPointerMove={(e) => {
+        if (reduced || e.pointerType !== "mouse") return;
+        const b = e.currentTarget.getBoundingClientRect();
+        x.set((2 * (e.clientX - b.left)) / b.width - 1);
+        y.set((2 * (e.clientY - b.top)) / b.height - 1);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
+    >
+      <Materials />
       <motion.div
-        className="stage"
-        key={active}
-        initial={reduced ? false : { y: direction * 74, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.2, 0.77, 0.2, 1] }}
-      >
-        {reel && !reduced ? (
-          <motion.div
-            className="roll"
-            initial={{ y: "-200%" }}
-            animate={{ y: "0%" }}
-            transition={{ duration: 1.05, ease: [0.23, 0.63, 0.26, 1] }}
-          >
-            <Viewer active={0} zoom={zoom} />
-            <Viewer active={1} zoom={zoom} />
-            <Viewer active={2} zoom={zoom} />
-          </motion.div>
-        ) : (
+        className="drift"
+        style={{ x: dx, y: dy }}
+        dangerouslySetInnerHTML={{ __html: ornaments }}
+      />
+      {real ? (
+        <motion.div
+          className="stage"
+          key={active}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
           <Viewer active={active} zoom={zoom} />
-        )}
-      </motion.div>
+        </motion.div>
+      ) : (
+        <button
+          className="mockups"
+          aria-label={"Все экраны · " + projects[active].title}
+          onClick={() => zoom()}
+        >
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.span
+              key={sequence + "-" + view}
+              className="slot"
+              custom={direction}
+              variants={{
+                enter: (d: number) => ({
+                  y: d * 88 + "%",
+                  opacity: 0,
+                  scale: 0.9,
+                }),
+                show: { y: "0%", opacity: 1, scale: 1 },
+                exit: (d: number) => ({
+                  y: -d * 88 + "%",
+                  opacity: 0,
+                  scale: 0.9,
+                }),
+              }}
+              initial="enter"
+              animate="show"
+              exit="exit"
+              transition={{
+                duration: reduced ? 0 : reel ? 0.33 : 0.58,
+                ease: [0.23, 0.69, 0.19, 1],
+              }}
+            >
+              {view === 0 ? (
+                <svg
+                  className="art"
+                  viewBox="0 0 920 815"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: phonePair }}
+                />
+              ) : view === 3 ? (
+                <span className="duo">
+                  <span className="back">
+                    <Laptop view={2} x={x} y={y} src="catalog" />
+                  </span>
+                  <span className="front">
+                    <Laptop view={1} x={x} y={y} src="team" />
+                  </span>
+                </span>
+              ) : (
+                <Laptop
+                  view={view === 1 ? 1 : 2}
+                  x={x}
+                  y={y}
+                  src={projects[view].screens[0][0]}
+                />
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      )}
+      {active >= 0 && !reel && (
+        <button className="mode" onClick={() => toggle(!interactive)}>
+          {interactive ? "← К макетам" : "⟳  Вращать в 3D"}
+        </button>
+      )}
     </div>
   );
 }

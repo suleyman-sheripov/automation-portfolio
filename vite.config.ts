@@ -7,7 +7,10 @@ export default defineConfig({
     outDir: "docs",
     target: "es2022",
     rollupOptions: {
-      output: { entryFileNames: "assets/[name]-[hash].min.js" },
+      output: {
+        manualChunks: { three: ["three"] },
+        entryFileNames: "assets/[name]-[hash].min.js",
+      },
     },
   },
 });

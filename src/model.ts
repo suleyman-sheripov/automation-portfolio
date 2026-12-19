@@ -241,7 +241,14 @@ export function model(active: number) {
   } else if (active === 0) {
     phone(root, -1, "plan");
     phone(root, 1, "edit");
-  } else laptop(root, active === 1 ? "monitor" : "team");
+  } else if (active === 3) {
+    for (const side of [-1, 1]) {
+      const item = new Group();
+      item.position.set(side * 1.63, side * 1.14, -side * 0.12);
+      root.add(item);
+      laptop(item, side === 1 ? "catalog" : "team");
+    }
+  } else laptop(root, active === 1 ? "report" : "monitor");
   return root;
 }
 export function pose(
@@ -250,6 +257,18 @@ export function pose(
   turn: number,
   elevation: number,
 ) {
+  if (active === 3) {
+    root.children.forEach((g, i) =>
+      g.rotation.set(
+        0.56 + elevation,
+        (i === 0 ? -0.44 : 0.44) + turn,
+        0,
+        "XYZ",
+      ),
+    );
+    root.updateMatrixWorld();
+    return;
+  }
   root.rotation.set(
     (active < 1 ? 0 : 0.54) + elevation,
     (active < 1 ? 0 : active === 1 ? 0.448 : -0.51) + turn,
