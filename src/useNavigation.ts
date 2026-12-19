@@ -11,7 +11,9 @@ export function useNavigation(
     if (blocked) return;
     let lock = 0,
       down: Touch | undefined,
-      start = 0;
+      start = 0,
+      atTop = false,
+      atBottom = false;
     function keys(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") skip();
@@ -39,6 +41,9 @@ export function useNavigation(
     function begin(e: TouchEvent) {
       down = e.touches.length === 1 ? e.touches[0] : undefined;
       start = Date.now();
+      atTop = scrollY <= 1;
+      atBottom =
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
     }
     function end(e: TouchEvent) {
       if (!down) return;
@@ -46,12 +51,12 @@ export function useNavigation(
         y = down.clientY - e.changedTouches[0].clientY;
       down = undefined;
       const horizontal = Math.abs(x) > Math.abs(y);
+      if (horizontal && e.target instanceof HTMLCanvasElement) return;
       if (
         Date.now() - start < 900 &&
         (horizontal
           ? Math.abs(x) > 55
-          : Math.abs(y) > 65 &&
-            document.documentElement.scrollHeight <= innerHeight + 3)
+          : Math.abs(y) > 65 && (y > 0 ? atBottom : atTop))
       ) {
         swipe.current = Date.now();
         change(Math.sign(horizontal ? x : y));

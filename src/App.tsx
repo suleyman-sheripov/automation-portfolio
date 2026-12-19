@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Gallery, Strip } from "./Gallery";
 import { Brand } from "./Brand";
-import { Stage, Enlarged } from "./Stage";
+import { Stage } from "./Stage";
 import { projects, root, type Project } from "./projects";
 import { useNavigation } from "./useNavigation";
 
@@ -39,9 +40,20 @@ function Stack({ items }: { items: string[] }) {
 }
 function Link({ project }: { project: Project }) {
   return project.link ? (
-    <a href={project.link} target="_blank" rel="noopener noreferrer">
-      {project.label} ↗
-    </a>
+    <>
+      {project.title === "GOODSPORTS" && (
+        <a
+          href="https://suleyman-sheripov.github.io/goodsports-catalog/"
+          target="_blank"
+          rel="noopener"
+        >
+          Каталог ↗
+        </a>
+      )}
+      <a href={project.link} target="_blank" rel="noopener noreferrer">
+        {project.label} ↗
+      </a>
+    </>
   ) : null;
 }
 function Contacts() {
@@ -71,24 +83,40 @@ function Contacts() {
     </div>
   );
 }
-function Case({ project, zoom }: { project: Project; zoom: () => void }) {
+function Case({
+  project,
+  zoom,
+}: {
+  project: Project;
+  zoom: (i: number) => void;
+}) {
   return (
     <div className="panel">
       <Tag project={project} />
       <h2>{project.title}</h2>
+      <Strip project={project} select={zoom} />
       <div className="rows">
         {project.story.map((s, i) => (
           <section key={i}>
-            <h3>{["Проблема", "Решение", "Мой вклад", "Результат"][i]}</h3>
+            <h3>{["Задача", "Решение", "Мой вклад", "Результат"][i]}</h3>
             <p>{s}</p>
           </section>
         ))}
       </div>
       <Stack items={[...project.stack, ...project.extra]} />
-      <button className="view" onClick={zoom}>
+      <button className="view" onClick={() => zoom(0)}>
         Посмотреть экраны
       </button>
       <Link project={project} />
+      {project.title === "GOODSPORTS" && (
+        <a
+          href={root + "goodsports-catalog/blob/main/reports/catalog-audit.md"}
+          target="_blank"
+          rel="noopener"
+        >
+          Сверка каталога ↗
+        </a>
+      )}
     </div>
   );
 }
@@ -96,11 +124,19 @@ export function App() {
   const reduced = useReducedMotion();
   const [run, replay] = useState(0),
     [intro, setIntro] = useState(!reduced);
-  const [active, setActive] = useState(0),
+  const [active, setActive] = useState(-1),
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
-  const p = projects[active];
+  const [index, select] = useState(0);
+  const [reel, spin] = useState(false);
+  const hero = active < 0,
+    p = projects[Math.max(0, active)];
+  useEffect(() => {
+    if (!reel) return;
+    const id = setTimeout(() => spin(false), 1150);
+    return () => clearTimeout(id);
+  }, [reel]);
   useEffect(() => {
     if (!intro) return;
     const id = window.setTimeout(() => setIntro(false), 2550);
@@ -116,7 +152,9 @@ export function App() {
   function choose(next: number, d = Math.sign(next - active)) {
     setIntro(false);
     setDirection(d || 1);
-    setActive((next + projects.length) % projects.length);
+    spin(hero && next === 0 && !reduced);
+    setActive(next >= projects.length ? -1 : Math.max(-1, next));
+    window.scrollTo(0, 0);
   }
   const swipe = useNavigation(
     panel !== null,
@@ -127,11 +165,12 @@ export function App() {
     setIntro(false);
     setPanel(value);
   }
-  function zoom() {
+  function zoom(i = 0) {
+    select(i);
     if (Date.now() - swipe.current > 450) open("zoom");
   }
   function restart() {
-    choose(0, 1);
+    choose(-1, 1);
     replay((r) => r + 1);
     setIntro(!reduced);
   }
@@ -196,94 +235,141 @@ export function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42 }}
         >
-          <Tag project={p} />
-          <h1>{p.title}</h1>
-          <p className="desc">{p.desc}</p>
-          <Stack items={p.stack} />
-          <div className="cta">
-            <button onClick={() => open("case")}>
-              Смотреть кейс{" "}
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                stroke="currentColor"
-                strokeWidth="1.55"
-              >
-                <path d="M2 10H18M10 2V18" />
-              </svg>
-            </button>
-            <Link project={p} />
-          </div>
+          {hero ? (
+            <>
+              <div className="tag">ИИ и автоматизация</div>
+              <h1>
+                Сулейман
+                <br />
+                Шерипов<span>.</span>
+              </h1>
+              <p className="desc">
+                Специалист по ИИ и дизайнер. Разбираюсь, что команда делает
+                вручную, и собираю ботов и сервисы для этих задач.
+              </p>
+            </>
+          ) : (
+            <>
+              <Tag project={p} />
+              <h1>{p.title}</h1>
+              <p className="desc">{p.desc}</p>
+              <Stack items={p.stack} />
+              <div className="cta">
+                <button onClick={() => open("case")}>
+                  Смотреть кейс{" "}
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    stroke="currentColor"
+                    strokeWidth="1.55"
+                  >
+                    <path d="M2 10H18M10 2V18" />
+                  </svg>
+                </button>
+                <button className="browse" onClick={() => zoom()}>
+                  Экраны <span>{p.screens.length}</span>
+                </button>
+              </div>
+              <div className="links">
+                <Link project={p} />
+              </div>
+            </>
+          )}
         </motion.article>
-        <Stage
-          active={active}
-          direction={direction}
-          intro={intro}
-          zoom={zoom}
-        />
+        <Stage active={active} direction={direction} reel={reel} zoom={zoom} />
       </main>
       <footer>
-        <div className="ticker">
-          <motion.nav
-            aria-label="Проекты"
-            initial={intro ? { y: "100%" } : false}
-            animate={{ y: 0 }}
-            transition={{ delay: intro ? 1.35 : 0, duration: 0.6 }}
-          >
-            {projects.map((project, i) => (
-              <button
-                key={project.title}
-                onClick={() => choose(i)}
-                aria-current={i === active}
+        {hero ? (
+          <button className="jump" onClick={() => choose(0)}>
+            <span>К проектам</span>
+            <svg
+              viewBox="0 0 24 24"
+              width="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path d="M12 2v18M4 12l8 8 8-8" />
+            </svg>
+          </button>
+        ) : (
+          <>
+            <div className="ticker">
+              <motion.nav
+                aria-label="Проекты"
+                initial={intro ? { y: "100%" } : false}
+                animate={{ y: 0 }}
+                transition={{ delay: intro ? 1.35 : 0, duration: 0.6 }}
               >
-                <Icon project={project} />
-                {project.title}
+                {projects.map((project, i) => (
+                  <button
+                    key={project.title}
+                    onClick={() => choose(i)}
+                    aria-current={i === active}
+                  >
+                    <Icon project={project} />
+                    {project.title}
+                  </button>
+                ))}
+              </motion.nav>
+            </div>
+            <div className="step">
+              <span className="count">
+                <b>0{active + 1}</b>
+                <span className="meter">
+                  <i
+                    style={{ transform: "translateX(" + active * 100 + "%)" }}
+                  />
+                </span>
+                <em>0{projects.length}</em>
+              </span>
+              <button
+                className="round"
+                onClick={() => choose(active - 1, -1)}
+                aria-label="Предыдущий проект"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <path d="m6 15 6-6 6 6" />
+                </svg>
               </button>
-            ))}
-          </motion.nav>
-        </div>
-        <div className="step">
-          <span className="count">
-            <b>0{active + 1}</b>
-            <span className="meter">
-              <i style={{ transform: "translateX(" + active * 100 + "%)" }} />
-            </span>
-            <em>0{projects.length}</em>
-          </span>
-          <button
-            className="round"
-            onClick={() => choose(active - 1, -1)}
-            aria-label="Предыдущий проект"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="m6 15 6-6 6 6" />
-            </svg>
-          </button>
-          <button
-            className="round"
-            onClick={() => choose(active + 1, 1)}
-            aria-label="Следующий проект"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-        </div>
+              <button
+                className="round"
+                onClick={() => choose(active + 1, 1)}
+                aria-label="Следующий проект"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </>
+        )}
       </footer>
       <dialog
         aria-label={panel === "contacts" ? "Контакты" : p.title}
         ref={modal}
+        onKeyDown={(e) => {
+          if (
+            panel === "zoom" &&
+            e.target === modal.current?.querySelector("button") &&
+            ["ArrowLeft", "ArrowRight"].includes(e.key)
+          )
+            select(
+              (index + (e.key === "ArrowLeft" ? -1 : 1) + p.screens.length) %
+                p.screens.length,
+            );
+        }}
         onClose={() => setPanel(null)}
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -308,7 +394,7 @@ export function App() {
         ) : panel === "case" ? (
           <Case project={p} zoom={zoom} />
         ) : panel === "zoom" ? (
-          <Enlarged active={active} title={p.title} />
+          <Gallery project={p} index={index} select={select} />
         ) : null}
       </dialog>
     </div>
