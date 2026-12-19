@@ -1,5 +1,7 @@
+import { previewFits, stageImages, warmImages, screenURL } from "./media";
+import { useSyncExternalStore } from "react";
 import { ArrowRight } from "lucide-react";
-import { Creative, creativeCount } from "./Creative";
+import { Creative, creativeCount, creativeCovers } from "./Creative";
 import theme from "./style.css?inline";
 const behance = "https://www.behance.net/suleymasheripov";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
@@ -9,6 +11,18 @@ import { Brand } from "./Brand";
 import { Stage } from "./Stage";
 import { projects, root, type Project } from "./projects";
 import { useNavigation } from "./useNavigation";
+
+function sizesChanged(fn: () => void) {
+  window.addEventListener("resize", fn);
+  return () => window.removeEventListener("resize", fn);
+}
+function compactDisplay() {
+  return previewFits(
+    window.innerWidth,
+    window.innerHeight,
+    window.devicePixelRatio,
+  );
+}
 
 type Panel = "case" | "zoom" | "contacts";
 function Icon({ project }: { project: Project }) {
@@ -170,6 +184,22 @@ export function App() {
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
   const [index, select] = useState(-1);
+  const compact = useSyncExternalStore(sizesChanged, compactDisplay);
+  function prepare(i: number) {
+    warmImages(stageImages(i, projects, creativeCovers, compact));
+  }
+  useEffect(() => {
+    if (panel || opened) return;
+    const next = active + direction;
+    // First row is already requested by the document. Look ahead one more
+    // row while the user is reading, without competing with rapid swipes.
+    const first = setTimeout(() => prepare(next), active === -1 ? 0 : 60);
+    const second = setTimeout(() => prepare(next + direction), 420);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [active, direction, panel, opened, compact]);
   const hero = active < 0,
     p = projects[Math.max(0, active)];
   useEffect(() => {
@@ -203,6 +233,9 @@ export function App() {
   function zoom(i = -1) {
     select(i);
     if (Date.now() - swipe.current > 100) open("zoom");
+  }
+  function warmStrip() {
+    warmImages(p.screens.map(([id]) => screenURL(id, compact)));
   }
   if (active >= projects.length)
     return (
@@ -304,7 +337,11 @@ export function App() {
               <h1>{p.title}</h1>
               <p className="desc">{p.desc}</p>
               <Stack items={p.stack} />
-              <div className="cta">
+              <div
+                className="cta"
+                onPointerEnter={warmStrip}
+                onFocus={warmStrip}
+              >
                 <button onClick={() => open("case")}>
                   Смотреть кейс{" "}
                   <svg
@@ -333,7 +370,12 @@ export function App() {
                 )}
               </div>
             </motion.article>
-            <Stage active={active} direction={direction} zoom={zoom} />
+            <Stage
+              compact={compact}
+              active={active}
+              direction={direction}
+              zoom={zoom}
+            />
           </>
         )}
       </main>
@@ -358,6 +400,8 @@ export function App() {
                 {projects.map((project, i) => (
                   <button
                     key={project.title}
+                    onPointerEnter={() => prepare(i)}
+                    onFocus={() => prepare(i)}
                     onClick={() => choose(i)}
                     aria-current={i === active}
                   >

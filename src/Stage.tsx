@@ -1,3 +1,4 @@
+import { screenURL } from "./media";
 import { motion, useReducedMotion } from "motion/react";
 import { projects } from "./projects";
 
@@ -34,11 +35,12 @@ function Materials() {
 }
 
 type Props = {
+  compact: boolean;
   active: number;
   direction: number;
   zoom: () => void;
 };
-export function Stage({ active, direction, zoom }: Props) {
+export function Stage({ active, direction, zoom, compact }: Props) {
   const reduced = useReducedMotion();
 
   const view = active;
@@ -93,7 +95,7 @@ export function Stage({ active, direction, zoom }: Props) {
                   view={2}
                   x={x}
                   y={y}
-                  src={projects[view].screens[1][0]}
+                  src={screenURL(projects[view].screens[1][0], compact)}
                 />
               </span>
               <span className="front">
@@ -101,7 +103,7 @@ export function Stage({ active, direction, zoom }: Props) {
                   view={1}
                   x={x}
                   y={y}
-                  src={projects[view].screens[0][0]}
+                  src={screenURL(projects[view].screens[0][0], compact)}
                 />
               </span>
             </span>

@@ -1,4 +1,5 @@
 "use client";
+import { canAnticipate } from "./media";
 
 import { ArrowUpRight, Play } from "lucide-react";
 import * as React from "react";
@@ -396,6 +397,15 @@ export function FrostedFolderLookbook({
   const n = list.length;
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const [open, setOpen] = React.useState(defaultOpen);
+  const [inspect, setInspect] = React.useState(false);
+  const [coverReady, setCoverReady] = React.useState(false);
+  // During fast browsing only the front image is needed. Once it is painted,
+  // allow a short dwell or explicit intent to start the inside photographs.
+  React.useEffect(() => {
+    if (!coverReady || inspect || open || !canAnticipate() || n < 2) return;
+    const timer = setTimeout(() => setInspect(true), 750);
+    return () => clearTimeout(timer);
+  }, [coverReady, inspect, open, n]);
   const [L, setL] = React.useState(null as Layout | null);
 
   const rootRef = React.useRef(null as HTMLDivElement | null);
@@ -584,6 +594,7 @@ export function FrostedFolderLookbook({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = m.current;
     if (e.pointerType !== "mouse" || s.reduced) return;
+    if (s.hover && !inspect && !open && canAnticipate()) setInspect(true);
     const r = e.currentTarget.getBoundingClientRect();
     s.mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     s.my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
@@ -702,15 +713,18 @@ export function FrostedFolderLookbook({
                       <Play fill="currentColor" />
                     </span>
                   )}
-                  <img
-                    src={sh.image}
-                    alt={sh.alt || sh.title}
-                    width={502}
-                    height={759}
-                    decoding="async"
-                    draggable={false}
-                    style={{ maxWidth: "none" }}
-                  />
+                  {(open || inspect || i === 0) && (
+                    <img
+                      fetchPriority={open || i === 0 ? "high" : "low"}
+                      src={sh.image}
+                      alt={sh.alt || sh.title}
+                      width={502}
+                      height={759}
+                      decoding="async"
+                      draggable={false}
+                      style={{ maxWidth: "none" }}
+                    />
+                  )}
                 </div>
                 <div className="ffl-cap">
                   <span className="ffl-name">{sh.title}</span>
@@ -742,6 +756,9 @@ export function FrostedFolderLookbook({
               >
                 <img
                   className="print"
+                  onLoad={() => setCoverReady(true)}
+                  fetchPriority="high"
+                  decoding="async"
                   src={list[0]?.image}
                   alt=""
                   draggable={false}

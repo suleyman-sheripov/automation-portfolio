@@ -12,12 +12,29 @@
         background: #0b0b0f;
       }
     </style>
+    <script>
+      // Start both first-project screens in parallel with the application bundle.
+      if (
+        !new URLSearchParams(location.search).has("audit") &&
+        !navigator.connection?.saveData &&
+        !["slow-2g", "2g"].includes(navigator.connection?.effectiveType)
+      ) {
+        for (const screen of ["plan", "edit"]) {
+          const preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = "image";
+          preload.fetchPriority = "low";
+          preload.href = "./screens/" + screen + ".webp";
+          document.head.append(preload);
+        }
+      }
+    </script>
     <title>Сулейман Шерипов — ИИ, автоматизация и дизайн</title>
     <meta
       name="description"
       content="Сулейман Шерипов. Taskbook, LinkScope, ClassControl и два прототипа GOODSPORTS. Креативные работы — ИИ-фотосессии, видео и дизайн."
     />
-    <script type="module" crossorigin src="./assets/index-DZQQBPGY.min.js"></script>
+    <script type="module" crossorigin src="./assets/index-_ibbyWA_.min.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-NiSNUNgm.js">
   </head>
   <body>

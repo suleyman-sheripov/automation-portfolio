@@ -178,7 +178,7 @@ export function Laptop({
             <image
               key={src}
               className="laptop-screen"
-              href={"./screens/" + src + ".webp"}
+              href={src}
               width="1000"
               height="625"
               preserveAspectRatio="xMidYMin slice"

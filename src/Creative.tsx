@@ -1,3 +1,4 @@
+import { warmImages } from "./media";
 import {
   AnimatePresence,
   motion,
@@ -230,6 +231,7 @@ function projectInfo(p: (typeof projects)[number]) {
   return p.video ? "Видео · " + p.duration : "04 фото";
 }
 export const creativeCount = projects.length;
+export const creativeCovers = projects.map((p) => p.sheets[0].image);
 export function Creative({
   index,
   direction,
@@ -300,6 +302,8 @@ export function Creative({
           {categories.map(({ name, icon: Icon }, i) => (
             <button
               key={name}
+              onPointerEnter={() => warmImages([categories[i].sheets[0].image])}
+              onFocus={() => warmImages([categories[i].sheets[0].image])}
               aria-pressed={p.name === name}
               onClick={() => {
                 if (p.name === name)
@@ -391,7 +395,11 @@ export function Creative({
             {p.video ? (
               <video src={p.video} controls autoPlay playsInline />
             ) : (
-              <img src={p.sheets[view].image} alt={p.sheets[view].title} />
+              <img
+                fetchPriority="high"
+                src={p.sheets[view].image}
+                alt={p.sheets[view].title}
+              />
             )}
             <div className="viewer">
               {!p.video && (

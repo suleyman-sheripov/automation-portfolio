@@ -12,6 +12,23 @@
         background: #0b0b0f;
       }
     </style>
+    <script>
+      // Start both first-project screens in parallel with the application bundle.
+      if (
+        !new URLSearchParams(location.search).has("audit") &&
+        !navigator.connection?.saveData &&
+        !["slow-2g", "2g"].includes(navigator.connection?.effectiveType)
+      ) {
+        for (const screen of ["plan", "edit"]) {
+          const preload = document.createElement("link");
+          preload.rel = "preload";
+          preload.as = "image";
+          preload.fetchPriority = "low";
+          preload.href = "./screens/" + screen + ".webp";
+          document.head.append(preload);
+        }
+      }
+    </script>
     <title>Сулейман Шерипов — ИИ, автоматизация и дизайн</title>
     <meta
       name="description"
