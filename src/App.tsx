@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Creative, creativeCount } from "./Creative";
 import theme from "./style.css?inline";
 const behance = "https://www.behance.net/suleymasheripov";
@@ -100,16 +101,49 @@ function Case({
     <div className="panel">
       <Tag project={project} />
       <h2>{project.title}</h2>
-      <Strip project={project} select={zoom} />
-      <div className="rows">
-        {project.story.map((s, i) => (
-          <section key={i}>
-            <h3>{["Задача", "Решение", "Мой вклад", "Результат"][i]}</h3>
-            <p>{s}</p>
-          </section>
+      <h3 className="how">
+        {project.title === "GOODSPORTS"
+          ? "Как найти товар в каталоге"
+          : "Как это работает"}
+      </h3>
+      <ol className="flow">
+        {project.flow.map(([label, body, screen], i) => (
+          <li key={label}>
+            <button
+              onClick={() => zoom(screen)}
+              title={"Открыть экран · " + project.screens[screen][1]}
+            >
+              <span className="flow-step">0{i + 1}</span>
+              <strong>{label}</strong>
+              <span className="flow-copy">{body}</span>
+            </button>
+            {i < project.flow.length - 1 && (
+              <ArrowRight size={20} aria-hidden="true" strokeWidth={1.6} />
+            )}
+          </li>
         ))}
-      </div>
-      <Stack items={[...project.stack, ...project.extra]} />
+      </ol>
+      {project.title === "GOODSPORTS" && (
+        <button className="team-flow" onClick={() => zoom(0)}>
+          Для команд <span>Выбор формы → Заявка на комплект</span>
+        </button>
+      )}
+      {project.title === "Taskbook" && (
+        <p className="demo-caption">Демоэкраны Taskbook</p>
+      )}
+      <Strip project={project} select={zoom} />
+      <details className="case-details">
+        <summary>Подробнее о проекте и моей роли</summary>
+        <div className="rows">
+          {project.story.map((s, i) => (
+            <section key={i}>
+              <h3>{["Задача", "Решение", "Мой вклад", "Результат"][i]}</h3>
+              <p>{s}</p>
+            </section>
+          ))}
+        </div>
+        <Stack items={[...project.stack, ...project.extra]} />
+      </details>
       <button className="view" onClick={() => zoom(-1)}>
         Посмотреть экраны
       </button>
@@ -129,6 +163,8 @@ function Case({
 export function App() {
   const reduced = useReducedMotion();
   const [opened, setOpen] = useState(false);
+  // Keep consecutive wheel events in sync even before React paints.
+  const cursor = useRef(-1);
   const [active, setActive] = useState(-1),
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
@@ -143,9 +179,14 @@ export function App() {
     el.scrollTop = 0;
     el.querySelector("button")?.focus({ preventScroll: true });
   }, [panel, index]);
-  function choose(next: number, d = Math.sign(next - active)) {
-    if (next === active || next < -1 || next >= projects.length + creativeCount)
+  function choose(next: number, d = Math.sign(next - cursor.current)) {
+    if (
+      next === cursor.current ||
+      next < -1 ||
+      next >= projects.length + creativeCount
+    )
       return;
+    cursor.current = next;
     setOpen(false);
     setDirection(d);
     setActive(next);
@@ -154,21 +195,21 @@ export function App() {
     } else window.scrollTo(0, 0);
   }
   const swipe = useNavigation(panel !== null || opened, (step) =>
-    choose(active + step),
+    choose(cursor.current + step),
   );
   function open(value: Panel) {
     setPanel(value);
   }
   function zoom(i = -1) {
     select(i);
-    if (Date.now() - swipe.current > 450) open("zoom");
+    if (Date.now() - swipe.current > 100) open("zoom");
   }
   if (active >= projects.length)
     return (
       <Creative
         index={active - projects.length}
         direction={direction}
-        shift={(step) => choose(active + step)}
+        shift={(step) => choose(cursor.current + step)}
         back={() => choose(projects.length - 1)}
         home={() => choose(-1)}
         opened={opened}
@@ -257,7 +298,7 @@ export function App() {
               key={active}
               initial={reduced ? false : { opacity: 0, y: direction * 22 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42 }}
+              transition={{ duration: 0.22 }}
             >
               <Tag project={p} />
               <h1>{p.title}</h1>

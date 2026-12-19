@@ -72,24 +72,59 @@ test("catalog snapshot has two paths to one unavailable URL", () => {
   assert.equal(new Set(errors.map((r) => r[3])).size, 1);
 });
 
-test("both GOODSPORTS prototypes remain on separate laptops in 3D", () => {
-  const group = model(3);
-  const names = [];
-  group.traverse((m) => {
-    if (m.name === "screen") names.push(m.userData.map);
-  });
-  assert.deepEqual(names.sort(), ["goods-home", "goods-team"]);
+test("each desktop project presents two different screens", () => {
+  for (const i of [1, 2, 3]) {
+    const names = [];
+    model(i).traverse((m) => {
+      if (m.name === "screen") names.push(m.userData.map);
+    });
+    assert.deepEqual(
+      names,
+      projects[i].screens.slice(0, 2).map(([id]) => id),
+    );
+    assert.equal(new Set(names).size, 2);
+  }
+});
+test("all workflow steps link to an existing project screen", () => {
+  for (const project of projects) {
+    assert.ok(project.flow.length >= 3);
+    for (const [label, body, i] of project.flow)
+      assert.ok(label && body && project.screens[i]);
+  }
+});
+import { wheelGesture } from "../src/gesture.ts";
+test("five consecutive notches and rapid reversal have no cooldown", () => {
+  const next = wheelGesture();
+  for (let i = 0; i < 5; i++) assert.equal(next(100, 30 * i, false, true), 1);
+  assert.equal(next(-100, 150, false, true), -1);
+});
+test("trackpad accepts sustained scrolling and quick new gestures", () => {
+  const next = wheelGesture();
+  assert.deepEqual(
+    [0, 105, 210, 315, 420].map((t) => next(64, t)),
+    [1, 1, 1, 1, 1],
+  );
+  assert.equal(next(-60, 440), -1);
+  assert.equal(next(-60, 460), 0);
+  assert.equal(next(-60, 480), 0);
+  assert.equal(next(-90, 500), 0);
+  assert.equal(next(-90, 520), -1);
+});
+test("ignore the tail of a flick and preserve native scrolling", () => {
+  const next = wheelGesture();
+  const flick = [
+    8, 18, 34, 41, 39, 33, 30, 26, 22, 17, 14, 10, 7, 5, 4, 3, 2, 1,
+  ];
+  assert.equal(
+    flick.map((d, i) => next(d, i * 15)).reduce((a, b) => a + b),
+    1,
+  );
+  assert.equal(next(60, 400, true), 0);
+  assert.equal(next(60, 430), 0);
+  assert.equal(next(60, 540), 1);
 });
 
-import { wheelGesture } from "../src/gesture.ts";
-test("one trackpad gesture advances exactly one slide, even across sections", () => {
+test("repeated pixel wheel events need no long pause", () => {
   const next = wheelGesture();
-  assert.equal(next(20, 0), 0);
-  assert.equal(next(20, 20), 1);
-  for (let t = 40; t <= 2000; t += 20) assert.equal(next(60, t), 0);
-  assert.equal(next(-100, 2300), -1);
-  assert.equal(next(100, 2600), 0);
-  assert.equal(next(100, 3300, true), 0);
-  assert.equal(next(100, 3400), 0);
-  assert.equal(next(100, 3700), 1);
+  for (const t of [0, 45, 90, 135, 180]) assert.equal(next(53, t), 1);
 });

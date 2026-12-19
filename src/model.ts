@@ -1,3 +1,4 @@
+import { projects } from "./projects.ts";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -241,14 +242,14 @@ export function model(active: number) {
   } else if (active === 0) {
     phone(root, -1, "plan");
     phone(root, 1, "edit");
-  } else if (active === 3) {
+  } else {
     for (const side of [-1, 1]) {
       const item = new Group();
       item.position.set(side * 1.63, side * 1.14, -side * 0.12);
       root.add(item);
-      laptop(item, side === 1 ? "goods-home" : "goods-team");
+      laptop(item, projects[active].screens[side === 1 ? 1 : 0][0]);
     }
-  } else laptop(root, active === 1 ? "report" : "monitor");
+  }
   return root;
 }
 export function pose(
@@ -257,10 +258,10 @@ export function pose(
   turn: number,
   elevation: number,
 ) {
-  if (active === 3) {
+  if (active > 0) {
     root.children.forEach((g, i) =>
       g.rotation.set(
-        0.56 + elevation,
+        (i === 0 ? 0.66 : 0.63) + elevation,
         (i === 0 ? -0.44 : 0.44) + turn,
         0,
         "XYZ",

@@ -8,7 +8,7 @@ export type Plane = [number, number, number, number, number, number];
 
 function camera(view: View, x: number, y: number) {
   const yaw = MathUtils.degToRad((view === 1 ? -21 : 29) + x * 5);
-  const pitch = MathUtils.degToRad((view === 1 ? 33 : 31) - y * 4);
+  const pitch = MathUtils.degToRad((view === 1 ? 38 : 36) - y * 3);
   return new Matrix4()
     .makeRotationX(pitch)
     .multiply(new Matrix4().makeRotationY(yaw));

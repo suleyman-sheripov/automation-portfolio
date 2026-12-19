@@ -169,13 +169,15 @@ const categories = projects.filter(
 );
 const flight = {
   enter: (direction: number) => ({
-    y: direction * 110 + "%",
-    rotate: direction * 7,
+    y: direction * 24 + "%",
+    opacity: 0,
+    rotate: direction * 3,
   }),
-  center: { y: "0%", rotate: 0 },
+  center: { y: "0%", rotate: 0, opacity: 1 },
   exit: (direction: number) => ({
-    y: -direction * 110 + "%",
-    rotate: -direction * 7,
+    y: -direction * 24 + "%",
+    opacity: 0,
+    rotate: -direction * 3,
   }),
 };
 function ProjectFolder({
@@ -203,7 +205,7 @@ function ProjectFolder({
       initial="enter"
       animate="center"
       exit="exit"
-      transition={{ duration: reduced ? 0 : 0.64, ease: [0.65, 0, 0.22, 1] }}
+      transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 0.68, 0.22, 1] }}
     >
       <Folder
         height="100%"

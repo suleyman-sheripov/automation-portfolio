@@ -3,7 +3,7 @@ import { projects } from "./projects";
 
 import { useSpring, useTransform } from "motion/react";
 import { phonePair, studioLights, orbit } from "./artwork";
-import { Laptop } from "./Laptop";
+import { Laptop, Keyboard } from "./Laptop";
 const ornaments = orbit();
 function Materials() {
   return (
@@ -15,6 +15,9 @@ function Materials() {
     >
       <defs dangerouslySetInnerHTML={{ __html: studioLights }} />
       <defs>
+        <g id="keyboard">
+          <Keyboard />
+        </g>
         <linearGradient id="key" x2="0" y2="1">
           <stop stopColor="#24242c" />
           <stop offset="1" stopColor="#131319" />
@@ -70,20 +73,27 @@ export function Stage({ active, direction, zoom }: Props) {
         onClick={() => zoom()}
       >
         <motion.span
-          key={view}
+          key={view === 0 ? "mobile" : "desktop"}
           className="slot"
-          initial={reduced ? false : { opacity: 0.35, y: direction * 36 }}
+          initial={reduced ? false : { opacity: 0.68, y: direction * 17 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.44, ease: [0.23, 0.69, 0.19, 1] }}
+          transition={{ duration: 0.22, ease: [0.23, 0.69, 0.19, 1] }}
         >
           {view === 0 ? (
-            <svg
-              className="art"
-              viewBox="0 0 920 815"
-              aria-hidden="true"
-              dangerouslySetInnerHTML={{ __html: phonePair }}
-            />
-          ) : view === 3 ? (
+            <span className="task-devices">
+              <span className="lesson">
+                <Laptop view={2} x={x} y={y} src="lesson" />
+              </span>
+              <span className="handsets">
+                <svg
+                  className="art"
+                  viewBox="0 0 920 815"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: phonePair }}
+                />
+              </span>
+            </span>
+          ) : (
             <span className="duo">
               <span className="back">
                 <Laptop
@@ -102,13 +112,6 @@ export function Stage({ active, direction, zoom }: Props) {
                 />
               </span>
             </span>
-          ) : (
-            <Laptop
-              view={view === 1 ? 1 : 2}
-              x={x}
-              y={y}
-              src={projects[view].screens[0][0]}
-            />
           )}
         </motion.span>
       </button>

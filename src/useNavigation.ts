@@ -39,6 +39,9 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
           (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1),
         performance.now(),
         canScroll,
+        e.deltaMode !== 0 ||
+          Math.abs(e.deltaY) === 100 ||
+          Math.abs(e.deltaY) === 120,
       );
       if (!canScroll && e.cancelable) e.preventDefault();
       if (step) change(step);
@@ -62,8 +65,8 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
       if (
         Date.now() - start < 900 &&
         (horizontal
-          ? Math.abs(x) > 55
-          : Math.abs(y) > 65 && (y > 0 ? atBottom : atTop))
+          ? Math.abs(x) > 46
+          : Math.abs(y) > 46 && (y > 0 ? atBottom : atTop))
       ) {
         swipe.current = Date.now();
         change(Math.sign(horizontal ? x : y));
