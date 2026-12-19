@@ -175,18 +175,14 @@ export function Laptop({
             strokeWidth="5"
           />
           <g transform="translate(15 29)" clipPath="url(#panel)">
-            {src === "lesson" ? (
-              <Lesson />
-            ) : (
-              <image
-                key={src}
-                className="laptop-screen"
-                href={"./screens/" + src + ".webp"}
-                width="1000"
-                height="625"
-                preserveAspectRatio="xMidYMin slice"
-              />
-            )}
+            <image
+              key={src}
+              className="laptop-screen"
+              href={"./screens/" + src + ".webp"}
+              width="1000"
+              height="625"
+              preserveAspectRatio="xMidYMin slice"
+            />
           </g>
           <rect
             x="15"
@@ -232,53 +228,5 @@ export function Laptop({
         </g>
       </g>
     </svg>
-  );
-}
-
-function Lesson() {
-  return (
-    <g fontFamily="I, sans-serif" fill="#221d35">
-      <rect width="1000" height="625" fill="#faf8ff" />
-      <g fontWeight="700">
-        <text x="54" y="77" fontSize="39">
-          Taskbook
-        </text>
-        <text x="946" y="73" fontSize="26" textAnchor="end" fill="#736a88">
-          Пример задания
-        </text>
-        <rect x="48" y="117" width="904" height="193" rx="34" fill="#f7cfe6" />
-        <text x="97" y="245" fontSize="89" letterSpacing="-4">
-          2x + 5 = 15
-        </text>
-        <text x="64" y="397" fontSize="34" fill="#756a89">
-          Разбор
-        </text>
-        <text x="508" y="397" fontSize="34" fill="#756a89">
-          Опрос
-        </text>
-        <text x="64" y="473" fontSize="46">
-          2x = 15 − 5
-        </text>
-        <text x="64" y="550" fontSize="46">
-          x = 10 ÷ 2 = 5
-        </text>
-        <text x="508" y="464" fontSize="40">
-          Чему равен x?
-        </text>
-        {[3, 5, 10].map((n, i) => (
-          <g key={n} transform={"translate(" + (508 + i * 152) + " 492)"}>
-            <rect
-              width="132"
-              height="76"
-              rx="22"
-              fill={i === 1 ? "#c8b5ff" : "#eae6f3"}
-            />
-            <text x="66" y="53" fontSize="42" textAnchor="middle">
-              {n}
-            </text>
-          </g>
-        ))}
-      </g>
-    </g>
   );
 }

@@ -37,11 +37,9 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
       const step = gesture(
         e.deltaY *
           (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1),
-        performance.now(),
+        e.timeStamp,
         canScroll,
-        e.deltaMode !== 0 ||
-          Math.abs(e.deltaY) === 100 ||
-          Math.abs(e.deltaY) === 120,
+        e.deltaMode !== 0,
       );
       if (!canScroll && e.cancelable) e.preventDefault();
       if (step) change(step);

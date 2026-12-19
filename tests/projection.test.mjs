@@ -93,38 +93,50 @@ test("all workflow steps link to an existing project screen", () => {
   }
 });
 import { wheelGesture } from "../src/gesture.ts";
-test("five consecutive notches and rapid reversal have no cooldown", () => {
-  const next = wheelGesture();
-  for (let i = 0; i < 5; i++) assert.equal(next(100, 30 * i, false, true), 1);
-  assert.equal(next(-100, 150, false, true), -1);
+
+test("one strong scroll burst cannot skip past a project", () => {
+  for (const delta of [53, 100, 120, 350, 920, -100]) {
+    const next = wheelGesture();
+    const steps = [0, 12, 30, 75, 118, 180, 244, 320].map((t) =>
+      next(delta, t),
+    );
+    assert.deepEqual(steps, [Math.sign(delta), 0, 0, 0, 0, 0, 0, 0]);
+  }
 });
-test("trackpad accepts sustained scrolling and quick new gestures", () => {
+test("five quick separate gestures need no animation cooldown", () => {
   const next = wheelGesture();
-  assert.deepEqual(
-    [0, 105, 210, 315, 420].map((t) => next(64, t)),
-    [1, 1, 1, 1, 1],
-  );
-  assert.equal(next(-60, 440), -1);
-  assert.equal(next(-60, 460), 0);
-  assert.equal(next(-60, 480), 0);
-  assert.equal(next(-90, 500), 0);
-  assert.equal(next(-90, 520), -1);
+  for (let n = 0; n < 5; n++) {
+    assert.equal(next(100, 160 * n), 1);
+    assert.equal(next(100, 160 * n + 18), 0);
+  }
+  assert.equal(next(-80, 690), -1);
 });
-test("ignore the tail of a flick and preserve native scrolling", () => {
+test("a fresh swipe during a fading tail can advance immediately", () => {
   const next = wheelGesture();
-  const flick = [
-    8, 18, 34, 41, 39, 33, 30, 26, 22, 17, 14, 10, 7, 5, 4, 3, 2, 1,
-  ];
+  const burst = [7, 19, 44, 100, 120, 160, 119, 96, 60, 30, 12, 6, 3, 1];
   assert.equal(
-    flick.map((d, i) => next(d, i * 15)).reduce((a, b) => a + b),
+    burst.reduce((sum, d, i) => sum + next(d, 16 * i), 0),
     1,
   );
-  assert.equal(next(60, 400, true), 0);
-  assert.equal(next(60, 430), 0);
-  assert.equal(next(60, 540), 1);
+  assert.equal(next(48, 240), 1);
+  assert.equal(next(100, 258), 0);
 });
-
-test("repeated pixel wheel events need no long pause", () => {
+test("small movements, discrete line wheels and native scrolling", () => {
   const next = wheelGesture();
-  for (const t of [0, 45, 90, 135, 180]) assert.equal(next(53, t), 1);
+  assert.equal(next(14, 0), 0);
+  assert.equal(next(18, 20), 0);
+  assert.equal(next(10, 36), 1);
+  assert.equal(next(-1, 46), 0);
+  assert.equal(next(18, 200, false, true), 1);
+  assert.equal(next(18, 219, false, true), 0);
+  assert.equal(next(100, 400, true), 0);
+  assert.equal(next(100, 450), 0);
+  assert.equal(next(100, 580), 1);
+});
+test("a short dip during one flick does not restart it", () => {
+  const next = wheelGesture();
+  assert.deepEqual(
+    [100, 2, 100, 120].map((d, i) => next(d, 20 * i)),
+    [1, 0, 0, 0],
+  );
 });

@@ -80,19 +80,12 @@ export function Stage({ active, direction, zoom }: Props) {
           transition={{ duration: 0.22, ease: [0.23, 0.69, 0.19, 1] }}
         >
           {view === 0 ? (
-            <span className="task-devices">
-              <span className="lesson">
-                <Laptop view={2} x={x} y={y} src="lesson" />
-              </span>
-              <span className="handsets">
-                <svg
-                  className="art"
-                  viewBox="0 0 920 815"
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: phonePair }}
-                />
-              </span>
-            </span>
+            <svg
+              className="art"
+              viewBox="0 0 920 815"
+              aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: phonePair }}
+            />
           ) : (
             <span className="duo">
               <span className="back">

@@ -1259,18 +1259,6 @@ body {
   }
 }
 
-.task-devices,
-.lesson,
-.handsets {
-  position: absolute;
-  inset: 0;
-}
-.task-devices .lesson {
-  inset: -2% -2% 33% 37%;
-}
-.task-devices .handsets {
-  inset: 32% 40% -2% -2%;
-}
 .panel .how {
   font-size: clamp(17px, 2vw, 21px);
   margin: 0 0 16px;

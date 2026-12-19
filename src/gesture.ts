@@ -1,47 +1,42 @@
-// Discrete wheel notches should never wait for the previous slide to finish.
-// With a trackpad, use travel distance, ignoring the fading tail of a flick.
+// A wheel burst, including its momentum, advances at most one project.
+// Measure silence between events, not time since the last slide change.
+const quietGap = 125;
+const threshold = 40;
 export function wheelGesture() {
   let last = -Infinity,
     previous = 0,
+    movedAt = -Infinity,
     distance = 0,
-    moved = false,
-    fading = false,
-    native = false;
-  return (delta: number, now: number, canScroll = false, discrete = false) => {
+    consumed = false,
+    direction = 0;
+  return (
+    delta: number,
+    now: number,
+    canScroll = false,
+    lineOrPage = false,
+  ) => {
     if (!delta) return 0;
-    const gap = now - last,
-      magnitude = Math.abs(delta),
-      prior = Math.abs(previous);
-    const fresh =
-      gap > 82 ||
-      previous * delta < 0 ||
-      (gap >= 32 && magnitude >= 34 && magnitude === prior);
-    if (fresh || discrete) {
-      distance = 0;
-      moved = fading = native = false;
-    }
+    const magnitude = Math.abs(delta);
+    const sign = Math.sign(delta);
+    const quiet = now - last >= quietGap;
+    // A deliberate push can start while the previous flick is still coasting.
+    const renewed =
+      consumed && now - movedAt > 150 && previous <= 8 && magnitude >= 30;
+    const reversed = sign !== direction && magnitude >= 10;
     last = now;
-    previous = delta;
-    if (canScroll) native = true;
-    if (native) return 0;
-    const direction = Math.sign(delta);
-    if (discrete) return direction;
-    if (moved) {
-      if (magnitude < prior * 0.91) fading = true;
-      if (magnitude >= 12 && magnitude > prior * 1.45) {
-        fading = false;
-        if (prior < 16) {
-          distance = 0;
-          moved = false;
-        }
-      }
-      if (fading && prior === magnitude && magnitude >= 14) fading = false;
-      if (fading || magnitude < 5) return 0;
+    previous = magnitude;
+    if (quiet || renewed || reversed) {
+      distance = 0;
+      consumed = false;
+      direction = sign;
     }
-    distance += magnitude;
-    if (distance < (moved ? 280 : 34)) return 0;
-    distance = 0;
-    moved = true;
+    if (canScroll) consumed = true;
+    if (consumed) return 0;
+    distance += delta;
+    if (!lineOrPage && Math.abs(distance) < threshold) return 0;
+    consumed = true;
+    movedAt = now;
+    direction = Math.sign(distance);
     return direction;
   };
 }
