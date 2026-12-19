@@ -1,3 +1,6 @@
+import { Creative, creativeCount } from "./Creative";
+import theme from "./style.css?inline";
+const behance = "https://www.behance.net/suleymasheripov";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Gallery, Strip } from "./Gallery";
@@ -73,6 +76,9 @@ function Contacts() {
       <a href={root} target="_blank" rel="noopener">
         GitHub ↗
       </a>
+      <a href={behance} target="_blank" rel="noopener noreferrer">
+        Behance ↗
+      </a>
       <a
         href="https://suleyman-sheripov.github.io/design/"
         target="_blank"
@@ -122,27 +128,14 @@ function Case({
 }
 export function App() {
   const reduced = useReducedMotion();
-  const [run, replay] = useState(0),
-    [intro, setIntro] = useState(!reduced);
+  const [opened, setOpen] = useState(false);
   const [active, setActive] = useState(-1),
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
   const [index, select] = useState(-1);
-  const [sequence, advance] = useState(0);
-  const [reel, spin] = useState(false);
   const hero = active < 0,
     p = projects[Math.max(0, active)];
-  useEffect(() => {
-    if (!reel) return;
-    const id = setTimeout(() => spin(false), 1150);
-    return () => clearTimeout(id);
-  }, [reel]);
-  useEffect(() => {
-    if (!intro) return;
-    const id = window.setTimeout(() => setIntro(false), 2550);
-    return () => window.clearTimeout(id);
-  }, [intro, run]);
   useEffect(() => {
     if (!panel || !modal.current) return;
     const el = modal.current;
@@ -151,51 +144,60 @@ export function App() {
     el.querySelector("button")?.focus({ preventScroll: true });
   }, [panel, index]);
   function choose(next: number, d = Math.sign(next - active)) {
-    setIntro(false);
-    if (next !== active) advance((n) => n + 1);
-    setDirection(d || 1);
-    spin(hero && next === 0 && !reduced);
-    setActive(next >= projects.length ? -1 : Math.max(-1, next));
-    window.scrollTo(0, 0);
+    if (next === active || next < -1 || next >= projects.length + creativeCount)
+      return;
+    setOpen(false);
+    setDirection(d);
+    setActive(next);
+    if (active >= projects.length && next >= projects.length) {
+      document.querySelector("article")?.scrollIntoView({ block: "nearest" });
+    } else window.scrollTo(0, 0);
   }
-  const swipe = useNavigation(
-    panel !== null,
-    (step) => choose(active + step, step),
-    () => setIntro(false),
+  const swipe = useNavigation(panel !== null || opened, (step) =>
+    choose(active + step),
   );
   function open(value: Panel) {
-    setIntro(false);
     setPanel(value);
   }
   function zoom(i = -1) {
     select(i);
     if (Date.now() - swipe.current > 450) open("zoom");
   }
-  function restart() {
-    choose(-1, 1);
-    replay((r) => r + 1);
-    setIntro(!reduced);
-  }
+  if (active >= projects.length)
+    return (
+      <Creative
+        index={active - projects.length}
+        direction={direction}
+        shift={(step) => choose(active + step)}
+        back={() => choose(projects.length - 1)}
+        home={() => choose(-1)}
+        opened={opened}
+        setOpen={setOpen}
+      />
+    );
   return (
     <div
       id="wrap"
-      key={run}
       data-i={active}
-      className={intro ? "intro" : ""}
       style={{ "--accent": p.accent, "--haze": p.haze } as CSSProperties}
     >
+      <style>{theme}</style>
       <header>
-        <button className="brand" onClick={() => open("contacts")}>
-          Сулейман Шерипов<small>ИИ и автоматизация</small>
-        </button>
-        <button
-          className="logo"
-          aria-label="Повторить заставку"
-          title="Повторить заставку"
-          onClick={restart}
-        >
-          <Brand />
-        </button>
+        {!hero && (
+          <>
+            <button className="brand" onClick={() => open("contacts")}>
+              Сулейман Шерипов<small>ИИ и автоматизация</small>
+            </button>
+            <button
+              className="logo"
+              aria-label="На главную"
+              title="На главную"
+              onClick={() => choose(-1)}
+            >
+              <Brand />
+            </button>
+          </>
+        )}
         <div className="tools">
           <a
             className="gh"
@@ -206,6 +208,17 @@ export function App() {
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.56.1.76-.25.76-.54v-2.1c-3.18.7-3.86-1.34-3.86-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.54-.29-5.2-1.27-5.2-5.65 0-1.25.44-2.27 1.17-3.07-.12-.29-.5-1.46.12-3.04 0 0 .97-.31 3.14 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.13-1.17 3.13-1.17.63 1.58.24 2.75.12 3.04.73.8 1.17 1.82 1.17 3.07 0 4.39-2.67 5.36-5.22 5.64.41.36.78 1.05.78 2.12v3.1c0 .3.2.65.78.54A11.4 11.4 0 0 0 12 .8" />
+            </svg>
+          </a>
+          <a
+            href={behance}
+            className="gh be"
+            aria-label="Behance"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="28" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22.4 7H16V5.5h6.4zM8.2 5c2.4 0 4 1.2 4 3.5 0 1.5-.8 2.4-1.8 2.9 1.6.4 2.5 1.7 2.5 3.5 0 2.8-2.2 4.1-4.9 4.1H.3V5Zm-.6 5.7c1 0 1.6-.6 1.6-1.6s-.7-1.7-2-1.7H3.5v3.3ZM3.5 13v3.6h4c1.4 0 2.1-.6 2.1-1.8S8.9 13 7.5 13ZM24 14.6h-7.4c0 1.8 1 2.6 2.5 2.6 1.1 0 2-.6 2.2-1.3h2.5c-.6 2.3-2.4 3.4-4.8 3.4-3.3 0-5.3-2.2-5.3-5.4 0-3.1 2.1-5.5 5.3-5.5 3.5 0 5.2 2.8 5 6.2Zm-7.4-1.8h4.5c-.1-1.5-.9-2.3-2.2-2.3s-2.2.9-2.3 2.3Z" />
             </svg>
           </a>
           <button
@@ -229,29 +242,23 @@ export function App() {
         </div>
       </header>
       <main>
-        <motion.article
-          className="copy"
-          aria-live="polite"
-          key={active}
-          initial={intro || reduced ? false : { opacity: 0, y: direction * 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42 }}
-        >
-          {hero ? (
-            <>
-              <div className="tag">ИИ и автоматизация</div>
-              <h1>
-                Сулейман
-                <br />
-                Шерипов<span>.</span>
-              </h1>
-              <p className="desc">
-                Специалист по ИИ и дизайнер. Разбираюсь, что команда делает
-                вручную, и собираю ботов и сервисы для этих задач.
-              </p>
-            </>
-          ) : (
-            <>
+        {hero ? (
+          <h1
+            className="wordmark"
+            aria-label="Сулейман Шерипов — ИИ, автоматизация и дизайн"
+          >
+            <Brand />
+          </h1>
+        ) : (
+          <>
+            <motion.article
+              className="copy"
+              aria-live="polite"
+              key={active}
+              initial={reduced ? false : { opacity: 0, y: direction * 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42 }}
+            >
               <Tag project={p} />
               <h1>{p.title}</h1>
               <p className="desc">{p.desc}</p>
@@ -275,17 +282,19 @@ export function App() {
               </div>
               <div className="links">
                 <Link project={p} />
+                {active === projects.length - 1 && (
+                  <button
+                    className="toCreative"
+                    onClick={() => choose(projects.length)}
+                  >
+                    Креативные проекты ↓
+                  </button>
+                )}
               </div>
-            </>
-          )}
-        </motion.article>
-        <Stage
-          sequence={sequence}
-          active={active}
-          direction={direction}
-          reel={reel}
-          zoom={zoom}
-        />
+            </motion.article>
+            <Stage active={active} direction={direction} zoom={zoom} />
+          </>
+        )}
       </main>
       <footer>
         {hero ? (
@@ -304,12 +313,7 @@ export function App() {
         ) : (
           <>
             <div className="ticker">
-              <motion.nav
-                aria-label="Проекты"
-                initial={intro ? { y: "100%" } : false}
-                animate={{ y: 0 }}
-                transition={{ delay: intro ? 1.35 : 0, duration: 0.6 }}
-              >
+              <nav aria-label="Проекты">
                 {projects.map((project, i) => (
                   <button
                     key={project.title}
@@ -320,7 +324,7 @@ export function App() {
                     {project.title}
                   </button>
                 ))}
-              </motion.nav>
+              </nav>
             </div>
             <div className="step">
               <span className="count">
@@ -352,7 +356,11 @@ export function App() {
               <button
                 className="round"
                 onClick={() => choose(active + 1, 1)}
-                aria-label="Следующий проект"
+                aria-label={
+                  active === projects.length - 1
+                    ? "К креативным проектам"
+                    : "Следующий проект"
+                }
               >
                 <svg
                   viewBox="0 0 24 24"

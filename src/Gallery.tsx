@@ -49,7 +49,11 @@ export function Gallery({ project, index, select }: Props) {
           </div>
           <button
             key={current[0]}
-            className={"picture" + (full ? " full" : "")}
+            className={
+              "picture" +
+              (project.title === "GOODSPORTS" ? " long" : "") +
+              (full ? " full" : "")
+            }
             aria-label={full ? "Уменьшить экран" : "Увеличить экран"}
             onClick={() => expand(!full)}
             onTouchStart={(e) => {
@@ -77,7 +81,12 @@ export function Strip({ project, select }: Omit<Props, "index">) {
   return (
     <div
       className={
-        "frames " + (project.title === "Taskbook" ? "phones" : "desktop")
+        "frames " +
+        (project.title === "Taskbook"
+          ? "phones"
+          : project.title === "GOODSPORTS"
+            ? "desktop goods-grid"
+            : "desktop")
       }
     >
       {project.screens.map(([id, label], i) => (

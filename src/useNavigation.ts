@@ -1,22 +1,18 @@
+import { wheelGesture } from "./gesture";
 import { useEffect, useEffectEvent, useRef } from "react";
-export function useNavigation(
-  blocked: boolean,
-  move: (step: number) => void,
-  stop: () => void,
-) {
+export function useNavigation(blocked: boolean, move: (step: number) => void) {
   const swipe = useRef(0);
-  const change = useEffectEvent(move),
-    skip = useEffectEvent(stop);
+  const change = useEffectEvent(move);
   useEffect(() => {
     if (blocked) return;
-    let lock = 0,
-      down: Touch | undefined,
+    const gesture = wheelGesture();
+    let down: Touch | undefined,
       start = 0,
       atTop = false,
       atBottom = false;
     function keys(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "Escape") skip();
+      if (e.repeat || e.defaultPrevented) return;
       const step = ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)
         ? 1
         : ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)
@@ -28,25 +24,37 @@ export function useNavigation(
       }
     }
     function wheel(e: WheelEvent) {
-      if (e.ctrlKey || Math.abs(e.deltaY) < 8 || Date.now() < lock) return;
-      const height = document.documentElement.scrollHeight;
       if (
-        height > innerHeight + 4 &&
-        (e.deltaY > 0 ? scrollY + innerHeight < height - 2 : scrollY > 1)
+        e.ctrlKey ||
+        e.defaultPrevented ||
+        Math.abs(e.deltaY) <= Math.abs(e.deltaX)
       )
         return;
-      lock = Date.now() + 930;
-      change(Math.sign(e.deltaY));
+      const height = document.documentElement.scrollHeight;
+      const canScroll =
+        height > innerHeight + 4 &&
+        (e.deltaY > 0 ? scrollY + innerHeight < height - 2 : scrollY > 1);
+      const step = gesture(
+        e.deltaY *
+          (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1),
+        performance.now(),
+        canScroll,
+      );
+      if (!canScroll && e.cancelable) e.preventDefault();
+      if (step) change(step);
     }
     function begin(e: TouchEvent) {
       down = e.touches.length === 1 ? e.touches[0] : undefined;
       start = Date.now();
-      atTop = scrollY <= 1;
+      const folder =
+        e.target instanceof Element && !!e.target.closest(".jacket");
+      atTop = folder || scrollY <= 1;
       atBottom =
+        folder ||
         scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
     }
     function end(e: TouchEvent) {
-      if (!down) return;
+      if (!down || e.touches.length || !e.changedTouches.length) return;
       const x = down.clientX - e.changedTouches[0].clientX,
         y = down.clientY - e.changedTouches[0].clientY;
       down = undefined;
@@ -62,7 +70,7 @@ export function useNavigation(
       }
     }
     window.addEventListener("keydown", keys);
-    window.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("touchstart", begin, { passive: true });
     window.addEventListener("touchend", end, { passive: true });
     return () => {

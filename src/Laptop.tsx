@@ -179,7 +179,7 @@ export function Laptop({
               href={"./screens/" + src + ".webp"}
               width="1000"
               height="625"
-              preserveAspectRatio="xMidYMid meet"
+              preserveAspectRatio="xMidYMin slice"
             />
           </g>
           <rect

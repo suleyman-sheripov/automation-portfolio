@@ -36,9 +36,9 @@ test("3D scenes remain inside camera range on rotation", () => {
 
 import { projects } from "../src/projects.ts";
 import { existsSync } from "node:fs";
-test("all thirteen gallery frames and device textures exist", () => {
+test("all fourteen gallery frames and device textures exist", () => {
   const frames = projects.flatMap((p) => p.screens.map(([s]) => s));
-  assert.equal(new Set(frames).size, 13);
+  assert.equal(new Set(frames).size, 14);
   for (const id of frames)
     assert.ok(existsSync("public/screens/" + id + ".webp"));
   projects.forEach((p, i) =>
@@ -78,5 +78,18 @@ test("both GOODSPORTS prototypes remain on separate laptops in 3D", () => {
   group.traverse((m) => {
     if (m.name === "screen") names.push(m.userData.map);
   });
-  assert.deepEqual(names.sort(), ["catalog", "team"]);
+  assert.deepEqual(names.sort(), ["goods-home", "goods-team"]);
+});
+
+import { wheelGesture } from "../src/gesture.ts";
+test("one trackpad gesture advances exactly one slide, even across sections", () => {
+  const next = wheelGesture();
+  assert.equal(next(20, 0), 0);
+  assert.equal(next(20, 20), 1);
+  for (let t = 40; t <= 2000; t += 20) assert.equal(next(60, t), 0);
+  assert.equal(next(-100, 2300), -1);
+  assert.equal(next(100, 2600), 0);
+  assert.equal(next(100, 3300, true), 0);
+  assert.equal(next(100, 3400), 0);
+  assert.equal(next(100, 3700), 1);
 });

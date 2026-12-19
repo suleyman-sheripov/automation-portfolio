@@ -246,7 +246,7 @@ export function model(active: number) {
       const item = new Group();
       item.position.set(side * 1.63, side * 1.14, -side * 0.12);
       root.add(item);
-      laptop(item, side === 1 ? "catalog" : "team");
+      laptop(item, side === 1 ? "goods-home" : "goods-team");
     }
   } else laptop(root, active === 1 ? "report" : "monitor");
   return root;

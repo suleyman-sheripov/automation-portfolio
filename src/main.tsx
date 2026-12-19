@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
 import { App } from "./App";
-import "./style.css";
+import theme from "./style.css?inline";
 import { lazy, Suspense } from "react";
 const Audit = lazy(() => import("./Audit"));
 const audit = new URLSearchParams(location.search).has("audit");
@@ -12,6 +12,7 @@ createRoot(document.getElementById("root")!).render(
     <MotionConfig reducedMotion="user">
       {audit ? (
         <Suspense fallback="Загрузка отчёта…">
+          <style>{theme}</style>
           <Audit />
         </Suspense>
       ) : (
