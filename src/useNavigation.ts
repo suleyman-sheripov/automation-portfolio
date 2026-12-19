@@ -51,7 +51,6 @@ export function useNavigation(
         y = down.clientY - e.changedTouches[0].clientY;
       down = undefined;
       const horizontal = Math.abs(x) > Math.abs(y);
-      if (horizontal && e.target instanceof HTMLCanvasElement) return;
       if (
         Date.now() - start < 900 &&
         (horizontal
