@@ -317,12 +317,46 @@ export function App() {
       </header>
       <main>
         {hero ? (
-          <h1
-            className="wordmark"
-            aria-label="Сулейман Шерипов — ИИ, автоматизация и дизайн"
-          >
-            <Brand />
-          </h1>
+          <div className="profile">
+            <section className="intro" aria-labelledby="profile-name">
+              <h1 id="profile-name">Сулейман Шерипов</h1>
+              <div className="wordmark">
+                <Brand />
+              </div>
+              <p>
+                Создаю ботов для Telegram, автоматизирую рабочие задачи
+                с&nbsp;помощью ИИ и&nbsp;проектирую интерфейсы.
+              </p>
+            </section>
+            <section className="experience" aria-labelledby="experience-title">
+              <h2 id="experience-title">Опыт работы</h2>
+              <ol>
+                <li>
+                  <span>
+                    С <time dateTime="2026-09">сентября 2026</time>
+                  </span>
+                  <h3>ЗАО «ТГТ»</h3>
+                  <p>Специалист по работе с ИИ</p>
+                </li>
+                <li>
+                  <span>
+                    <time dateTime="2025">2025</time> —{" "}
+                    <time dateTime="2026-07">июль 2026</time>
+                  </span>
+                  <h3>Pro IT</h3>
+                  <p>Преподаватель ИИ и дизайна</p>
+                </li>
+                <li>
+                  <span>
+                    <time dateTime="2025">2025</time> —{" "}
+                    <time dateTime="2026">2026</time>
+                  </span>
+                  <h3>Фриланс</h3>
+                  <p>Графический и UI-дизайнер</p>
+                </li>
+              </ol>
+            </section>
+          </div>
         ) : (
           <>
             <motion.article
