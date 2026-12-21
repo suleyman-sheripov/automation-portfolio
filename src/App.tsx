@@ -1,7 +1,20 @@
 import { previewFits, stageImages, warmImages, screenURL } from "./media";
 import { useSyncExternalStore } from "react";
-import { ArrowRight } from "lucide-react";
-import { Creative, creativeCount, creativeCovers } from "./Creative";
+import {
+  ArrowRight,
+  ArrowLeft,
+  ChevronUp,
+  ChevronDown,
+  CornerLeftUp,
+} from "lucide-react";
+import {
+  Creative,
+  creativeCount,
+  creativeCovers,
+  creativeTabs,
+  creativeTabAt,
+  openCreativeCase,
+} from "./Creative";
 import theme from "./style.css?inline";
 const behance = "https://www.behance.net/suleymasheripov";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
@@ -10,6 +23,7 @@ import { Gallery, Strip } from "./Gallery";
 import { Brand } from "./Brand";
 import { Stage } from "./Stage";
 import { projects, root, type Project } from "./projects";
+import { CaseButton } from "./CaseButton";
 import { useNavigation } from "./useNavigation";
 
 function sizesChanged(fn: () => void) {
@@ -25,27 +39,8 @@ function compactDisplay() {
 }
 
 type Panel = "case" | "zoom" | "contacts";
-function Icon({ project }: { project: Project }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      dangerouslySetInnerHTML={{ __html: project.icon }}
-    />
-  );
-}
 function Tag({ project }: { project: Project }) {
-  return (
-    <div className="tag">
-      <Icon project={project} />
-      {project.tag}
-    </div>
-  );
+  return <div className="tag">{project.tag}</div>;
 }
 function Stack({ items }: { items: string[] }) {
   return (
@@ -174,12 +169,44 @@ function Case({
     </div>
   );
 }
+const HOME = -2,
+  WHY = -1;
+function Why() {
+  return (
+    <section className="why" aria-labelledby="why-title">
+      <h1 id="why-title">Почему я?</h1>
+      <div className="reasons">
+        <section>
+          <h2>От макета до кода</h2>
+          <p>
+            Сам собираю рабочий прототип. Так можно проверить идею
+            и&nbsp;поправить интерфейс ещё до&nbsp;запуска.
+          </p>
+        </section>
+        <section>
+          <h2>Автоматизация с ИИ</h2>
+          <p>
+            В&nbsp;Taskbook ИИ готовит задания на&nbsp;неделю. Учитель проверяет
+            их и&nbsp;решает, что отправить классу.
+          </p>
+        </section>
+        <section>
+          <h2>Объясняю на практике</h2>
+          <p>
+            Преподавал ИИ и&nbsp;дизайн более чем 50&nbsp;ученикам. Для коллег
+            в&nbsp;ТГТ подготовил гайд «Виртуальная фотостудия».
+          </p>
+        </section>
+      </div>
+    </section>
+  );
+}
 export function App() {
   const reduced = useReducedMotion();
   const [opened, setOpen] = useState(false);
   // Keep consecutive wheel events in sync even before React paints.
-  const cursor = useRef(-1);
-  const [active, setActive] = useState(-1),
+  const cursor = useRef(HOME);
+  const [active, setActive] = useState(HOME),
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
@@ -190,18 +217,28 @@ export function App() {
   }
   useEffect(() => {
     if (panel || opened) return;
-    const next = active + direction;
+    const next = active === HOME ? 0 : active + direction;
     // First row is already requested by the document. Look ahead one more
     // row while the user is reading, without competing with rapid swipes.
-    const first = setTimeout(() => prepare(next), active === -1 ? 0 : 60);
+    const first = setTimeout(() => prepare(next), active === HOME ? 0 : 60);
     const second = setTimeout(() => prepare(next + direction), 420);
     return () => {
       clearTimeout(first);
       clearTimeout(second);
     };
   }, [active, direction, panel, opened, compact]);
-  const hero = active < 0,
-    p = projects[Math.max(0, active)];
+  const hero = active === HOME,
+    why = active === WHY,
+    creative = active >= projects.length;
+  const folderIndex = active - projects.length;
+  const tabs = creative
+    ? creativeTabs
+    : projects.map((project, index) => ({ label: project.title, index }));
+  const current = creative ? creativeTabAt(folderIndex) : active;
+  const pos = creative ? folderIndex : active;
+  const total = creative ? creativeCount : projects.length;
+  const last = creative && pos === total - 1;
+  const p = projects[active] ?? projects[0];
   useEffect(() => {
     if (!panel || !modal.current) return;
     const el = modal.current;
@@ -212,7 +249,7 @@ export function App() {
   function choose(next: number, d = Math.sign(next - cursor.current)) {
     if (
       next === cursor.current ||
-      next < -1 ||
+      next < HOME ||
       next >= projects.length + creativeCount
     )
       return;
@@ -240,36 +277,33 @@ export function App() {
   function warmStrip() {
     warmImages(p.screens.map(([id]) => screenURL(id, compact)));
   }
-  if (active >= projects.length)
-    return (
-      <Creative
-        index={active - projects.length}
-        direction={direction}
-        shift={(step) => choose(cursor.current + step)}
-        back={() => choose(projects.length - 1)}
-        home={() => choose(-1)}
-        opened={opened}
-        setOpen={setOpen}
-      />
-    );
   return (
     <div
       id="wrap"
-      data-i={active}
-      style={{ "--accent": p.accent, "--haze": p.haze } as CSSProperties}
+      data-i={hero ? "-1" : why ? "why" : creative ? "creative" : active}
+      style={
+        {
+          "--accent": creative ? "#c0fa50" : p.accent,
+          "--haze": creative ? "106,126,85" : p.haze,
+        } as CSSProperties
+      }
     >
       <style>{theme}</style>
       <header>
         {!hero && (
           <>
-            <button className="brand" onClick={() => open("contacts")}>
-              Сулейман Шерипов<small>ИИ и автоматизация</small>
+            <button
+              className="home-link"
+              onClick={() => choose(creative ? projects.length - 1 : HOME)}
+            >
+              <ArrowLeft size={16} />
+              {creative ? "К проектам" : "На главную"}
             </button>
             <button
               className="logo"
-              aria-label="На главную"
+              aria-label="Вернуться на главную"
               title="На главную"
-              onClick={() => choose(-1)}
+              onClick={() => choose(HOME)}
             >
               <Brand />
             </button>
@@ -318,8 +352,19 @@ export function App() {
           </button>
         </div>
       </header>
-      <main>
-        {hero ? (
+      <main
+        className={creative ? (opened ? "studio spread" : "studio") : undefined}
+      >
+        {creative ? (
+          <Creative
+            index={folderIndex}
+            direction={direction}
+            opened={opened}
+            setOpen={setOpen}
+          />
+        ) : why ? (
+          <Why />
+        ) : hero ? (
           <div className="profile">
             <section className="intro" aria-labelledby="profile-name">
               <h1 id="profile-name">Сулейман Шерипов</h1>
@@ -327,36 +372,25 @@ export function App() {
                 <Brand />
               </div>
               <p>
-                Разрабатываю приложения и&nbsp;автоматизирую рабочие процессы
-                с&nbsp;помощью ИИ. Проектирую интерфейсы и&nbsp;пишу код. Для
-                брендов создаю айдентику и&nbsp;упаковку.
+                Совмещаю UI/UX-дизайн и&nbsp;разработку приложений. Продумываю
+                сценарии, проектирую интерфейсы и&nbsp;пишу код. Автоматизирую
+                рабочие процессы с&nbsp;помощью ИИ. Для брендов создаю айдентику
+                и&nbsp;упаковку.
               </p>
             </section>
-            <section className="experience" aria-labelledby="experience-title">
-              <h2 id="experience-title">Опыт работы</h2>
+            <section className="experience" aria-label="Опыт">
               <ol>
                 <li>
-                  <span>
-                    С <time dateTime="2026-09">сентября 2026</time>
-                  </span>
                   <h3>ЗАО «ТГТ»</h3>
                   <p>Специалист по работе с ИИ</p>
                 </li>
                 <li>
-                  <span>
-                    <time dateTime="2025">2025</time> —{" "}
-                    <time dateTime="2026-07">июль 2026</time>
-                  </span>
                   <h3>Pro IT</h3>
                   <p>Преподаватель ИИ и дизайна</p>
                 </li>
                 <li>
-                  <span>
-                    <time dateTime="2025">2025</time> —{" "}
-                    <time dateTime="2026">2026</time>
-                  </span>
                   <h3>Фриланс</h3>
-                  <p>Графический и UI-дизайнер</p>
+                  <p>Графический и UI/UX-дизайнер</p>
                 </li>
               </ol>
             </section>
@@ -380,32 +414,13 @@ export function App() {
                 onPointerEnter={warmStrip}
                 onFocus={warmStrip}
               >
-                <button onClick={() => open("case")}>
-                  Смотреть кейс{" "}
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
-                    stroke="currentColor"
-                    strokeWidth="1.55"
-                  >
-                    <path d="M2 10H18M10 2V18" />
-                  </svg>
-                </button>
+                <CaseButton onClick={() => open("case")} />
                 <button className="browse" onClick={() => zoom()}>
                   Экраны <span>{p.screens.length}</span>
                 </button>
               </div>
               <div className="links">
                 <Link project={p} />
-                {active === projects.length - 1 && (
-                  <button
-                    className="toCreative"
-                    onClick={() => choose(projects.length)}
-                  >
-                    Креативные проекты ↓
-                  </button>
-                )}
               </div>
             </motion.article>
             <Stage
@@ -417,10 +432,10 @@ export function App() {
           </>
         )}
       </main>
-      <footer>
-        {hero ? (
-          <button className="jump" onClick={() => choose(0)}>
-            <span>К проектам</span>
+      <footer inert={opened}>
+        {hero || why ? (
+          <button className="jump" onClick={() => choose(active + 1)}>
+            <span>{hero ? "Почему я?" : "К проектам"}</span>
             <svg
               viewBox="0 0 24 24"
               width="26"
@@ -434,65 +449,73 @@ export function App() {
         ) : (
           <>
             <div className="ticker">
-              <nav aria-label="Проекты">
-                {projects.map((project, i) => (
-                  <button
-                    key={project.title}
-                    onPointerEnter={() => prepare(i)}
-                    onFocus={() => prepare(i)}
-                    onClick={() => choose(i)}
-                    aria-current={i === active}
-                  >
-                    <Icon project={project} />
-                    {project.title}
-                  </button>
-                ))}
+              <nav aria-label={creative ? "Направления" : "Проекты"}>
+                {tabs.map(({ label, index }, i) => {
+                  const target = creative ? projects.length + index : index;
+                  return (
+                    <button
+                      key={label}
+                      onPointerEnter={() => prepare(target)}
+                      onFocus={() => prepare(target)}
+                      onClick={() =>
+                        creative && current === i
+                          ? openCreativeCase()
+                          : choose(target)
+                      }
+                      aria-current={i === current}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </nav>
             </div>
             <div className="step">
               <span className="count">
-                <b>0{active + 1}</b>
+                <b>{String(pos + 1).padStart(2, "0")}</b>
                 <span className="meter">
                   <i
                     style={{
-                      width: 100 / projects.length + "%",
-                      transform: "translateX(" + active * 100 + "%)",
+                      width: 100 / total + "%",
+                      transform: "translateX(" + pos * 100 + "%)",
                     }}
                   />
                 </span>
-                <em>0{projects.length}</em>
+                <em>{String(total).padStart(2, "0")}</em>
               </span>
               <button
                 className="round"
                 onClick={() => choose(active - 1, -1)}
-                aria-label="Предыдущий проект"
+                aria-label={
+                  active === 0
+                    ? "Почему я?"
+                    : creative
+                      ? pos === 0
+                        ? "К проектам"
+                        : "Предыдущая папка"
+                      : "Предыдущий проект"
+                }
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="m6 15 6-6 6 6" />
-                </svg>
+                <ChevronUp strokeWidth={1.6} />
               </button>
               <button
                 className="round"
-                onClick={() => choose(active + 1, 1)}
+                onClick={() => choose(last ? HOME : active + 1, last ? -1 : 1)}
                 aria-label={
-                  active === projects.length - 1
-                    ? "К креативным проектам"
-                    : "Следующий проект"
+                  last
+                    ? "Вернуться на главную"
+                    : creative
+                      ? "Следующая папка"
+                      : active === projects.length - 1
+                        ? "К креативным проектам"
+                        : "Следующий проект"
                 }
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                {last ? (
+                  <CornerLeftUp strokeWidth={1.6} />
+                ) : (
+                  <ChevronDown strokeWidth={1.6} />
+                )}
               </button>
             </div>
           </>

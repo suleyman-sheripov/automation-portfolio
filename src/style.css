@@ -106,19 +106,7 @@ footer {
 header {
   height: clamp(88px, 12svh, 136px);
 }
-.brand {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-.brand small {
-  display: block;
-  color: #a6a5b0;
-  font-size: 13px;
-  font-weight: 400;
-  margin-top: 4px;
-  letter-spacing: -0.01em;
-}
+
 .logo {
   position: absolute;
   width: clamp(137px, 12vw, 190px);
@@ -139,7 +127,7 @@ header {
   gap: 10px;
   font-size: 14px;
   letter-spacing: -0.02em;
-  padding: 12px 20px;
+  padding: 9px 16px;
   border: 1px solid #ffffff35;
   border-radius: 40px;
 }
@@ -148,7 +136,7 @@ header {
   background: #ffffff16;
 }
 .gh:hover,
-.brand:hover {
+.home-link:hover {
   color: var(--accent);
 }
 main {
@@ -175,10 +163,7 @@ main {
   gap: 12px;
   color: var(--accent);
 }
-.tag svg {
-  width: 23px;
-  height: 23px;
-}
+
 h1 {
   font-size: min(clamp(70px, 7.55vw, 140px), 15svh);
   letter-spacing: -0.075em;
@@ -191,7 +176,7 @@ h1 {
   letter-spacing: -0.069em;
 }
 .desc {
-  font-size: clamp(18px, 1.48vw, 26px);
+  font-size: clamp(16px, 1.32vw, 23px);
   line-height: 1.49;
   letter-spacing: -0.028em;
   color: #cac9d2;
@@ -225,9 +210,9 @@ h1 {
   color: #111116;
   font-size: 15px;
   font-weight: 700;
-  padding: 0 23px;
-  height: 54px;
-  gap: 26px;
+  padding: 0 18px;
+  height: 46px;
+  gap: 17px;
   letter-spacing: -0.035em;
   transition:
     background 0.3s,
@@ -285,24 +270,19 @@ nav button {
   height: 56px;
   color: #9998a7;
   gap: 13px;
-  font-size: clamp(15px, 1.17vw, 22px);
-  font-weight: 700;
+  font-size: clamp(14px, 1.06vw, 19px);
+  font-weight: 400;
   letter-spacing: -0.045em;
   position: relative;
   white-space: nowrap;
   transition: color 0.35s;
 }
-nav button > svg {
-  width: 26px;
-  height: 26px;
-}
+
 nav button:hover,
 nav button[aria-current="true"] {
   color: white;
 }
-nav button[aria-current="true"] > svg {
-  color: var(--accent);
-}
+
 nav button:after {
   content: "";
   position: absolute;
@@ -488,12 +468,7 @@ dialog[open] {
   header {
     height: 78px;
   }
-  .brand {
-    font-size: 13px;
-    max-width: 93px;
-    line-height: 1.2;
-  }
-  .brand small,
+
   .gh {
     display: none;
   }
@@ -537,10 +512,7 @@ dialog[open] {
     font-size: 11px;
     gap: 8px;
   }
-  .tag svg {
-    width: 17px;
-    height: 17px;
-  }
+
   h1,
   #wrap:not([data-i="0"]) h1 {
     font-size: clamp(42px, 11.9vw, 72px);
@@ -557,7 +529,7 @@ dialog[open] {
     margin: 14px 0 19px;
   }
   .cta button {
-    height: 46px;
+    height: 42px;
     font-size: 14px;
   }
   .zoom {
@@ -585,10 +557,7 @@ dialog[open] {
     height: 68px;
     flex: 1;
   }
-  nav button > svg {
-    width: 22px;
-    height: 22px;
-  }
+
   .step {
     display: none;
   }
@@ -654,19 +623,13 @@ dialog[open] {
   nav button {
     font-size: 12px;
   }
-  .brand {
-    font-size: 12px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .coil {
     animation: none !important;
   }
 }
-.brand {
-  display: block;
-  text-align: left;
-}
+
 body:has(dialog[open]) {
   overflow: hidden;
 }
@@ -1023,9 +986,7 @@ nav {
     font-size: 13px;
     gap: 5px;
   }
-  nav button > svg {
-    width: 20px;
-  }
+
   .count {
     display: none;
   }
@@ -1167,8 +1128,7 @@ body {
   align-items: center;
   padding: 22px 0;
 }
-#wrap[data-i="-1"] .intro h1,
-.experience h2 {
+#wrap[data-i="-1"] .intro h1 {
   margin: 0;
   color: #b7b6c3;
   font-size: clamp(12px, 0.94vw, 15px);
@@ -1192,7 +1152,7 @@ body {
   color: #cccbd5;
 }
 .experience ol {
-  margin: clamp(22px, 3.6svh, 42px) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: clamp(15px, 1.15vw, 19px);
@@ -1272,9 +1232,7 @@ body {
   .intro p {
     font-size: clamp(15px, 4.25vw, 17px);
   }
-  .experience ol {
-    margin-top: 21px;
-  }
+
   .experience li:not(:last-child) {
     padding-bottom: clamp(16px, 2.8svh, 28px);
   }
@@ -1284,7 +1242,6 @@ body {
     padding: 6px 0;
   }
   .experience ol {
-    margin-top: 16px;
     font-size: 14px;
   }
   .experience li:not(:last-child) {
@@ -1345,9 +1302,7 @@ body {
   transform: none;
   padding: 10px 0;
 }
-.brand {
-  justify-self: start;
-}
+
 .tools {
   grid-column: 3;
   justify-self: end;
@@ -1358,9 +1313,7 @@ body {
   place-items: center;
   min-height: 40px;
 }
-.toCreative {
-  color: var(--accent);
-}
+
 .links {
   flex-wrap: wrap;
   row-gap: 10px;
@@ -1389,13 +1342,7 @@ body {
   .tools {
     gap: 12px;
   }
-  #wrap:not([data-i="-1"]) .brand {
-    display: none;
-  }
-  #wrap:not([data-i="-1"]) .logo {
-    grid-column: 1;
-    justify-self: start;
-  }
+
   .gh svg {
     width: 21px;
   }
@@ -1596,5 +1543,296 @@ body {
   }
   .panel .frames.phones img {
     max-width: 154px;
+  }
+}
+
+.home-link {
+  justify-self: start;
+  gap: 8px;
+  min-height: 42px;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: #d4d3dd;
+}
+#wrap .copy h1 {
+  font-weight: 400;
+  font-size: clamp(42px, 5.05vw, 94px);
+  line-height: 1.04;
+  letter-spacing: -0.063em;
+  margin: 19px 0 18px -0.045em;
+}
+#wrap[data-i="0"] .copy h1,
+#wrap[data-i="1"] .copy h1,
+#wrap[data-i="creative"] .copy h1 {
+  font-size: min(5.92vw, 11svh, 108px);
+}
+#wrap[data-i="3"] .copy h1 {
+  font-size: min(4.72vw, 90px);
+}
+#wrap .copy .tag {
+  font-weight: 400;
+  text-transform: none;
+  font-size: clamp(14px, 1.08vw, 18px);
+  letter-spacing: 0;
+}
+#wrap .copy .stack {
+  column-gap: 9px;
+  row-gap: 6px;
+  font-size: clamp(12px, 0.98vw, 16px);
+}
+.copy .stack span + span::before {
+  margin-right: 9px;
+}
+#wrap[data-i="why"] main {
+  grid-template-columns: 1fr;
+  min-height: 0;
+  justify-items: center;
+}
+.why {
+  width: min(90%, 1050px);
+  padding: 24px 0;
+}
+#wrap .why h1 {
+  font-size: clamp(38px, 4vw, 70px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  margin: 0 0 clamp(32px, 6svh, 76px);
+}
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 70px);
+  counter-reset: reasons;
+}
+.reasons section {
+  border-top: 1px solid #fff3;
+  padding-top: 18px;
+}
+.reasons section::before {
+  counter-increment: reasons;
+  content: counter(reasons, decimal-leading-zero);
+  font: 13px monospace;
+  color: var(--accent);
+}
+.reasons h2 {
+  font-size: clamp(19px, 1.5vw, 25px);
+  letter-spacing: -0.035em;
+  margin: 24px 0 10px;
+}
+.reasons p {
+  font-size: clamp(15px, 1.1vw, 18px);
+  color: #c6c5cf;
+  line-height: 1.48;
+  text-wrap: pretty;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 781px) and (max-width: 1100px) {
+  nav {
+    gap: 2.2vw;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .count {
+    display: none;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 9/11) {
+  #wrap .home-link {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #wrap:not([data-i="-1"]) .logo {
+    grid-column: 2;
+    justify-self: center;
+  }
+  #wrap:not([data-i="-1"]) .tools {
+    gap: 7px;
+  }
+  #wrap .copy {
+    padding-left: 0;
+  }
+  #wrap[data-i] .copy h1 {
+    font-size: clamp(34px, 10.3vw, 64px);
+    margin: 10px 0 12px;
+  }
+  #wrap[data-i="3"] .copy h1 {
+    font-size: clamp(30px, 9vw, 58px);
+  }
+  #wrap .copy .tag {
+    font-size: 13px;
+  }
+  #wrap .copy .desc {
+    font-size: 15px;
+    max-width: 26em;
+  }
+  #wrap .copy .stack {
+    font-size: clamp(10px, 2.93vw, 13px);
+    column-gap: 6px;
+  }
+  .copy .stack span + span::before {
+    margin-right: 6px;
+  }
+  #wrap .ticker {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: none;
+  }
+  #wrap footer:has(.ticker) {
+    flex-direction: column;
+    justify-content: center;
+    height: auto;
+    min-height: 99px;
+    gap: 8px;
+    padding: 5px 0 max(10px, env(safe-area-inset-bottom));
+  }
+  #wrap .step {
+    display: flex;
+    gap: 12px;
+  }
+  .step .round {
+    width: 38px;
+    height: 38px;
+  }
+  .step .count {
+    font-size: 12px;
+  }
+  #wrap nav button {
+    flex: 0 1 auto;
+    height: 38px;
+    font-size: clamp(10px, 2.85vw, 14px);
+    letter-spacing: -0.025em;
+  }
+  #wrap nav button:after {
+    height: 1px;
+  }
+  .why {
+    width: min(100%, 410px);
+    margin: auto;
+    padding: 12px 0;
+  }
+  .reasons {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .reasons section {
+    padding: 14px 0 0 32px;
+    position: relative;
+  }
+  .reasons section::before {
+    position: absolute;
+    left: 0;
+    top: 17px;
+  }
+  .reasons h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+  .reasons p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  #wrap .why h1 {
+    font-size: 36px;
+    margin-bottom: 26px;
+  }
+}
+@media (max-width: 410px) {
+  #wrap:not([data-i="-1"]) .gh {
+    display: none;
+  }
+  #wrap .home-link {
+    font-size: 12px;
+  }
+  #wrap .tools .mail {
+    padding: 8px;
+  }
+  #wrap .home-link svg {
+    width: 14px;
+  }
+  #wrap .copy .stack {
+    column-gap: 4px;
+  }
+  .copy .stack span + span::before {
+    margin-right: 4px;
+  }
+}
+@media (max-width: 780px) and (max-height: 740px) {
+  #wrap .copy .desc {
+    font-size: 14px;
+    line-height: 1.32;
+  }
+  #wrap[data-i] .copy h1 {
+    font-size: min(9.6vw, 6.1svh);
+    margin: 7px 0;
+  }
+  #wrap .copy .cta button {
+    height: 38px;
+  }
+  #wrap .copy .cta .case-button {
+    padding: 0 14px;
+    gap: 12px;
+  }
+  #wrap footer:has(.ticker) {
+    min-height: 80px;
+    padding: 2px 0 max(5px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  #wrap nav button {
+    height: 32px;
+  }
+  .step .round {
+    width: 34px;
+    height: 34px;
+  }
+  .reasons {
+    gap: 12px;
+  }
+  .reasons p {
+    font-size: 14px;
+  }
+  .reasons section {
+    padding-top: 9px;
+  }
+  .reasons section::before {
+    top: 12px;
+  }
+  .reasons h2 {
+    font-size: 16px;
+    margin-bottom: 3px;
+  }
+  #wrap .why h1 {
+    font-size: 30px;
+    margin-bottom: 16px;
+  }
+}
+
+#wrap[data-i="why"] footer {
+  height: auto;
+  min-height: 84px;
+}
+@media (max-width: 380px) and (max-height: 620px) {
+  #wrap[data-i="-1"] header {
+    height: 48px;
+  }
+  #wrap[data-i="-1"] footer {
+    min-height: 68px;
+  }
+  #wrap[data-i="-1"] .jump {
+    min-height: 60px;
+  }
+  #wrap[data-i="-1"] .intro p {
+    font-size: 14px;
+  }
+  #wrap .experience li:not(:last-child) {
+    padding-bottom: 10px;
+  }
+  #wrap .experience h3 {
+    margin-top: 0;
+  }
+  #wrap .experience ol {
+    font-size: 13px;
   }
 }

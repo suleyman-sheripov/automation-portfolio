@@ -1,4 +1,4 @@
-import { warmImages } from "./media";
+import { CaseButton } from "./CaseButton";
 import {
   AnimatePresence,
   motion,
@@ -6,22 +6,9 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  X,
-  Play,
-  PanelsTopLeft,
-  Box,
-  ScanFace,
-} from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight, X } from "lucide-react";
 import Folder from "./Folder";
 import css from "./creative.css?inline";
-import { Brand } from "./Brand";
-import { CornerLeftUp } from "lucide-react";
 
 const base = "https://suleyman-sheripov.github.io/design/";
 const number = (i: number) => String(i + 1).padStart(2, "0");
@@ -35,7 +22,6 @@ function series(
   return {
     layout: id === "boots" ? "" : "models",
     name: objects ? ("Предметная съёмка" as const) : ("AI-модели" as const),
-    icon: objects ? Box : ScanFace,
     title,
     description,
     video: undefined,
@@ -56,7 +42,6 @@ function film(
 ) {
   return {
     name: "Видео",
-    icon: Play,
     title,
     description,
     duration,
@@ -112,7 +97,6 @@ const projects: (
     title: "SHERIPOV",
     description:
       "Анимация моего логотипа со звуком. Монограмма SH разворачивается в фамилию, а точка завершает движение.",
-    icon: Play,
     video: base + "brand-motion/SHERIPOV-motion-with-sound.mp4",
     sheets: [
       { image: base + "lookbook/motion.jpg", title: "Анимация логотипа" },
@@ -153,7 +137,6 @@ function designProject(
     status,
     layout: "screens " + id,
     name: "Дизайн" as const,
-    icon: PanelsTopLeft,
     video: undefined,
     url: "https://suleyman-sheripov.github.io/" + repo + "/",
     linkText: "Открыть сайт",
@@ -164,10 +147,17 @@ function designProject(
     })),
   };
 }
-const categories = projects.filter(
-  (project, i) =>
-    projects.findIndex((other) => other.name === project.name) === i,
-);
+export const creativeTabs = projects
+  .map((p, index) => ({ label: p.name, index }))
+  .filter(({ label }, i) => projects.findIndex((p) => p.name === label) === i);
+export function creativeTabAt(index: number) {
+  return creativeTabs.findIndex((t) => t.label === projects[index]?.name);
+}
+export function openCreativeCase() {
+  document
+    .querySelector<HTMLButtonElement>(".project-folder:not([inert]) .jacket")
+    ?.click();
+}
 const flight = {
   enter: (direction: number) => ({
     y: direction * 24 + "%",
@@ -235,17 +225,11 @@ export const creativeCovers = projects.map((p) => p.sheets[0].image);
 export function Creative({
   index,
   direction,
-  shift,
-  back,
-  home,
   opened,
   setOpen,
 }: {
   index: number;
   direction: number;
-  shift: (d: number) => void;
-  back: () => void;
-  home: () => void;
   opened: boolean;
   setOpen: (open: boolean) => void;
 }) {
@@ -272,110 +256,52 @@ export function Creative({
   return (
     <>
       <style>{css}</style>
-      <header>
-        <button className="back-tech" onClick={back}>
-          <ArrowLeft size={18} />К проектам
-        </button>
-        <button className="mark" onClick={home} aria-label="На главную">
-          <Brand />
-        </button>
-        <a className="contact" href="mailto:suleyman.sheripov@icloud.com">
-          Связаться <ArrowUpRight size={18} />
-        </a>
-      </header>
-      <main className={opened ? "spread" : ""}>
-        <section inert={opened}>
-          <div className="eyebrow">
-            <i /> Креативные проекты
+      <section className="copy" inert={opened}>
+        <h1>
+          AI-креатор
+          <br />
+          <em>и</em> дизайнер
+        </h1>
+        <p className="desc">
+          Также создаю виртуальные фотосессии, видео и&nbsp;визуальный стиль для
+          брендов.
+        </p>
+        <div className="cta">
+          <CaseButton onClick={openCreativeCase} />
+        </div>
+      </section>
+      <article aria-label={p.title}>
+        <AnimatePresence initial={false} custom={direction}>
+          <ProjectFolder
+            key={index}
+            index={index}
+            direction={direction}
+            setOpen={setOpen}
+            setView={setView}
+          />
+        </AnimatePresence>
+        {opened && (
+          <div className="caption" aria-live="polite">
+            <h2>
+              {p.title} <small>{projectInfo(p)}</small>
+            </h2>
+            {"notice" in p && p.notice && (
+              <p className="notice">
+                <strong>Внимание!</strong> {p.notice}
+              </p>
+            )}
+            <p>{p.description}</p>
+            {"url" in p && (
+              <a href={p.url} target="_blank" rel="noopener noreferrer">
+                {p.linkText}
+                <ArrowUpRight size={16} />
+              </a>
+            )}
           </div>
-          <h1>
-            AI-креатор
-            <br />
-            <em>и</em> дизайнер
-          </h1>
-          <p>
-            Создаю виртуальные фотосессии, видео
-            <br className="wide" /> и визуальный стиль для брендов.
-          </p>
-        </section>
-        <nav aria-label="Направления" inert={opened}>
-          {categories.map(({ name, icon: Icon }, i) => (
-            <button
-              key={name}
-              onPointerEnter={() => warmImages([categories[i].sheets[0].image])}
-              onFocus={() => warmImages([categories[i].sheets[0].image])}
-              aria-pressed={p.name === name}
-              onClick={() => {
-                if (p.name === name)
-                  document
-                    .querySelector<HTMLButtonElement>(
-                      ".project-folder:not([inert]) .jacket",
-                    )
-                    ?.click();
-                else {
-                  shift(projects.indexOf(categories[i]) - index);
-                }
-              }}
-            >
-              <span>{number(i)}</span>
-              <Icon size={20} strokeWidth={1.6} />
-              {name}
-              <ArrowUpRight size={19} />
-            </button>
-          ))}
-        </nav>
-        <article aria-label={p.title}>
-          <AnimatePresence initial={false} custom={direction}>
-            <ProjectFolder
-              key={index}
-              index={index}
-              direction={direction}
-              setOpen={setOpen}
-              setView={setView}
-            />
-          </AnimatePresence>
-          {opened && (
-            <div className="caption" aria-live="polite">
-              <h2>
-                {p.title} <small>{projectInfo(p)}</small>
-              </h2>
-              {"notice" in p && p.notice && (
-                <p className="notice">
-                  <strong>Внимание!</strong> {p.notice}
-                </p>
-              )}
-              <p>{p.description}</p>
-              {"url" in p && (
-                <a href={p.url} target="_blank" rel="noopener noreferrer">
-                  {p.linkText}
-                  <ArrowUpRight size={16} />
-                </a>
-              )}
-            </div>
-          )}
-          {!opened && (
-            <div className="controls">
-              <button aria-label="Предыдущая папка" onClick={() => shift(-1)}>
-                <ArrowUp />
-              </button>
-              <span aria-live="polite">
-                <span className="sr-only">{p.title}</span>
-                {number(index)} <b>/ {number(projects.length - 1)}</b>
-              </span>
-              {index === projects.length - 1 ? (
-                <button aria-label="На главную" onClick={home}>
-                  <CornerLeftUp />
-                </button>
-              ) : (
-                <button aria-label="Следующая папка" onClick={() => shift(1)}>
-                  <ArrowDown />
-                </button>
-              )}
-            </div>
-          )}
-        </article>
-      </main>
+        )}
+      </article>
       <dialog
+        className="media-view"
         ref={modal}
         onClose={() => setView(null)}
         onClick={(e) => {
