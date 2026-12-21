@@ -19,6 +19,7 @@ import theme from "./style.css?inline";
 const behance = "https://www.behance.net/suleymasheripov";
 import {
   useCallback,
+  useLayoutEffect,
   useState,
   useRef,
   useEffect,
@@ -175,34 +176,79 @@ function Case({
     </div>
   );
 }
-const HOME = -2,
-  WHY = -1;
+function Tools({ contact }: { contact: () => void }) {
+  return (
+    <div className="tools">
+      <a
+        className="gh"
+        href="https://github.com/suleyman-sheripov"
+        aria-label="GitHub"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.56.1.76-.25.76-.54v-2.1c-3.18.7-3.86-1.34-3.86-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.54-.29-5.2-1.27-5.2-5.65 0-1.25.44-2.27 1.17-3.07-.12-.29-.5-1.46.12-3.04 0 0 .97-.31 3.14 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.13-1.17 3.13-1.17.63 1.58.24 2.75.12 3.04.73.8 1.17 1.82 1.17 3.07 0 4.39-2.67 5.36-5.22 5.64.41.36.78 1.05.78 2.12v3.1c0 .3.2.65.78.54A11.4 11.4 0 0 0 12 .8" />
+        </svg>
+      </a>
+      <a
+        href={behance}
+        className="gh be"
+        aria-label="Behance"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg width="28" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22.4 7H16V5.5h6.4zM8.2 5c2.4 0 4 1.2 4 3.5 0 1.5-.8 2.4-1.8 2.9 1.6.4 2.5 1.7 2.5 3.5 0 2.8-2.2 4.1-4.9 4.1H.3V5Zm-.6 5.7c1 0 1.6-.6 1.6-1.6s-.7-1.7-2-1.7H3.5v3.3ZM3.5 13v3.6h4c1.4 0 2.1-.6 2.1-1.8S8.9 13 7.5 13ZM24 14.6h-7.4c0 1.8 1 2.6 2.5 2.6 1.1 0 2-.6 2.2-1.3h2.5c-.6 2.3-2.4 3.4-4.8 3.4-3.3 0-5.3-2.2-5.3-5.4 0-3.1 2.1-5.5 5.3-5.5 3.5 0 5.2 2.8 5 6.2Zm-7.4-1.8h4.5c-.1-1.5-.9-2.3-2.2-2.3s-2.2.9-2.3 2.3Z" />
+        </svg>
+      </a>
+      <button className="mail" onClick={contact} aria-label="Связаться">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <rect x="2" y="4.5" width="20" height="15" rx="4" />
+          <path d="m3 6 8 7q1 1 2 0l8-7" />
+        </svg>
+        Связаться
+      </button>
+    </div>
+  );
+}
 function Why() {
   return (
-    <section className="why" aria-labelledby="why-title">
-      <h1 id="why-title">Почему я?</h1>
+    <section className="why" id="why" aria-labelledby="why-title">
+      <h2 id="why-title">Почему я?</h2>
       <div className="reasons">
         <section>
-          <h2>Автоматизация с&nbsp;ИИ</h2>
+          <h3>Автоматизация с&nbsp;ИИ</h3>
           <p>
-            Разбираю процесс по&nbsp;шагам и&nbsp;связываю сервисы. ИИ извлекает
-            данные из&nbsp;файлов и&nbsp;готовит черновик, человек проверяет
-            результат.
+            Связываю сервисы, чтобы ИИ извлекал данные из&nbsp;файлов
+            и&nbsp;готовил черновики для проверки.
           </p>
         </section>
         <section>
-          <h2>UI/UX и&nbsp;разработка</h2>
+          <h3>UI/UX и&nbsp;разработка</h3>
           <p>
-            Продумываю путь от&nbsp;первого действия до&nbsp;результата.
-            Проектирую экраны и&nbsp;сам превращаю макет в&nbsp;работающее
-            приложение.
+            Продумываю путь пользователя, проектирую экраны и&nbsp;сам пишу код
+            приложения.
           </p>
         </section>
         <section>
-          <h2>Графический дизайн</h2>
+          <h3>Графический дизайн</h3>
           <p>
-            Подбираю типографику, цвет и&nbsp;стиль изображений, чтобы бренд
-            узнавали на&nbsp;упаковке, в&nbsp;каталоге и&nbsp;в&nbsp;видео.
+            Создаю узнаваемый стиль бренда и&nbsp;переношу его на&nbsp;упаковку,
+            в&nbsp;рекламу и&nbsp;соцсети.
+          </p>
+        </section>
+        <section>
+          <h3>Фильмы и&nbsp;реклама</h3>
+          <p>
+            Создаю фильмы, проморолики и&nbsp;рекламу. Продумываю сюжет,
+            подбираю визуальный стиль и&nbsp;монтирую видео.
           </p>
         </section>
       </div>
@@ -218,8 +264,8 @@ export function App() {
   const entering = opening && !reduced;
   const [opened, setOpen] = useState(false);
   // Keep consecutive wheel events in sync even before React paints.
-  const cursor = useRef(HOME);
-  const [active, setActive] = useState(HOME),
+  const cursor = useRef(0);
+  const [active, setActive] = useState(0),
     [direction, setDirection] = useState(1);
   const [panel, setPanel] = useState<Panel | null>(null),
     modal = useRef<HTMLDialogElement>(null);
@@ -230,19 +276,20 @@ export function App() {
   }
   useEffect(() => {
     if (panel || opened) return;
-    const next = active === HOME ? 0 : active + direction;
+    const next = active + (active === 0 ? 1 : direction);
     // First row is already requested by the document. Look ahead one more
     // row while the user is reading, without competing with rapid swipes.
-    const first = setTimeout(() => prepare(next), active === HOME ? 0 : 60);
-    const second = setTimeout(() => prepare(next + direction), 420);
+    const first = setTimeout(() => prepare(next), active === 0 ? 250 : 60);
+    const second = setTimeout(
+      () => prepare(next + (active === 0 ? 1 : direction)),
+      600,
+    );
     return () => {
       clearTimeout(first);
       clearTimeout(second);
     };
   }, [active, direction, panel, opened, compact]);
-  const hero = active === HOME,
-    why = active === WHY,
-    creative = active >= projects.length;
+  const creative = active >= projects.length;
   const folderIndex = active - projects.length;
   const tabs = creative
     ? creativeTabs
@@ -259,10 +306,34 @@ export function App() {
     el.scrollTop = 0;
     el.querySelector("button")?.focus({ preventScroll: true });
   }, [panel, index]);
+  const deck = useRef<HTMLDivElement>(null);
+  const destination = useRef<"home" | "deck" | null>(null);
+  const behavior = reduced ? "instant" : "smooth";
+  function toProjects() {
+    finishOpening();
+    deck.current?.focus({ preventScroll: true });
+    deck.current?.scrollIntoView({ behavior, block: "start" });
+  }
+  // The profile, short bio and first case share a continuous page. When
+  // switching back from later cases, restore the requested position before paint.
+  useLayoutEffect(() => {
+    if (destination.current === "deck")
+      deck.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    if (destination.current === "home") window.scrollTo(0, 0);
+    destination.current = null;
+  }, [active]);
+  function goHome() {
+    if (cursor.current === 0) {
+      window.scrollTo({ top: 0, behavior });
+    } else {
+      choose(0);
+      destination.current = "home";
+    }
+  }
   function choose(next: number, d = Math.sign(next - cursor.current)) {
     if (
       next === cursor.current ||
-      next < HOME ||
+      next < 0 ||
       next >= projects.length + creativeCount
     )
       return;
@@ -276,11 +347,18 @@ export function App() {
       const bounds = folder?.getBoundingClientRect();
       if (bounds && (bounds.bottom <= 0 || bounds.top >= innerHeight))
         folder?.scrollIntoView({ block: "nearest" });
-    } else window.scrollTo(0, 0);
+    } else destination.current = "deck";
   }
-  const swipe = useNavigation(panel !== null || opened, (step) =>
-    choose(cursor.current + step),
-  );
+  const swipe = useNavigation(panel !== null || opened, (step) => {
+    if (
+      cursor.current === 0 &&
+      (deck.current?.getBoundingClientRect().top ?? 0) > 2
+    ) {
+      if (step > 0) toProjects();
+      else goHome();
+    } else if (cursor.current === 0 && step < 0) goHome();
+    else choose(cursor.current + step);
+  });
   function open(value: Panel) {
     setPanel(value);
   }
@@ -292,311 +370,290 @@ export function App() {
     warmImages(p.screens.map(([id]) => screenURL(id, compact)));
   }
   return (
-    <div
-      id="wrap"
-      data-opening={entering || undefined}
-      data-i={hero ? "-1" : why ? "why" : creative ? "creative" : active}
-      style={
-        {
-          "--accent": creative ? "#c0fa50" : p.accent,
-          "--haze": creative ? "106,126,85" : p.haze,
-        } as CSSProperties
-      }
-    >
+    <>
       <style>{theme}</style>
-      {entering && (
-        <button className="skip-intro" onClick={finishOpening}>
-          Пропустить
-        </button>
-      )}
-      <header inert={entering}>
-        {!hero && (
-          <>
-            <button
-              className="home-link"
-              onClick={() => choose(creative ? projects.length - 1 : HOME)}
-            >
-              <ArrowLeft size={16} />
-              {creative ? "К проектам" : "На главную"}
-            </button>
-            <button
-              className="logo"
-              aria-label="Вернуться на главную"
-              title="На главную"
-              onClick={() => choose(HOME)}
-            >
-              <Brand />
-            </button>
-          </>
-        )}
-        <div className="tools">
-          <a
-            className="gh"
-            href="https://github.com/suleyman-sheripov"
-            aria-label="GitHub"
-            target="_blank"
-            rel="noopener"
+      {active === 0 && (
+        <>
+          <div
+            id="landing"
+            data-opening={entering || undefined}
+            style={{ "--accent": projects[0].accent } as CSSProperties}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.56.1.76-.25.76-.54v-2.1c-3.18.7-3.86-1.34-3.86-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.54-.29-5.2-1.27-5.2-5.65 0-1.25.44-2.27 1.17-3.07-.12-.29-.5-1.46.12-3.04 0 0 .97-.31 3.14 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.13-1.17 3.13-1.17.63 1.58.24 2.75.12 3.04.73.8 1.17 1.82 1.17 3.07 0 4.39-2.67 5.36-5.22 5.64.41.36.78 1.05.78 2.12v3.1c0 .3.2.65.78.54A11.4 11.4 0 0 0 12 .8" />
-            </svg>
-          </a>
-          <a
-            href={behance}
-            className="gh be"
-            aria-label="Behance"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg width="28" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M22.4 7H16V5.5h6.4zM8.2 5c2.4 0 4 1.2 4 3.5 0 1.5-.8 2.4-1.8 2.9 1.6.4 2.5 1.7 2.5 3.5 0 2.8-2.2 4.1-4.9 4.1H.3V5Zm-.6 5.7c1 0 1.6-.6 1.6-1.6s-.7-1.7-2-1.7H3.5v3.3ZM3.5 13v3.6h4c1.4 0 2.1-.6 2.1-1.8S8.9 13 7.5 13ZM24 14.6h-7.4c0 1.8 1 2.6 2.5 2.6 1.1 0 2-.6 2.2-1.3h2.5c-.6 2.3-2.4 3.4-4.8 3.4-3.3 0-5.3-2.2-5.3-5.4 0-3.1 2.1-5.5 5.3-5.5 3.5 0 5.2 2.8 5 6.2Zm-7.4-1.8h4.5c-.1-1.5-.9-2.3-2.2-2.3s-2.2.9-2.3 2.3Z" />
-            </svg>
-          </a>
-          <button
-            className="mail"
-            onClick={() => open("contacts")}
-            aria-label="Связаться"
-          >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <rect x="2" y="4.5" width="20" height="15" rx="4" />
-              <path d="m3 6 8 7q1 1 2 0l8-7" />
-            </svg>
-            Связаться
-          </button>
-        </div>
-      </header>
-      <main
-        className={creative ? (opened ? "studio spread" : "studio") : undefined}
-      >
-        {creative ? (
-          <Creative
-            index={folderIndex}
-            direction={direction}
-            opened={opened}
-            setOpen={setOpen}
-          />
-        ) : why ? (
-          <Why />
-        ) : hero ? (
-          <div className="profile">
-            <section className="intro" aria-labelledby="profile-name">
-              <h1 id="profile-name">Сулейман Шерипов</h1>
-              {entering ? (
-                <OpeningMark finish={finishOpening} />
-              ) : (
-                <div className="wordmark">
-                  <Brand />
-                </div>
-              )}
-              <div className="role-line" lang="en">
-                AI Automation <span>&amp;</span> Creative Design
+            {entering && (
+              <button className="skip-intro" onClick={finishOpening}>
+                Пропустить
+              </button>
+            )}
+
+            <header inert={entering}>
+              <Tools contact={() => open("contacts")} />
+            </header>
+            <div className="profile-area">
+              <div className="profile">
+                <section className="intro" aria-labelledby="profile-name">
+                  <h1 id="profile-name">Сулейман Шерипов</h1>
+                  {entering ? (
+                    <OpeningMark finish={finishOpening} />
+                  ) : (
+                    <div className="wordmark">
+                      <Brand />
+                    </div>
+                  )}
+                  <div className="role-line" lang="en">
+                    AI Automation <span>&amp;</span> Creative Design
+                  </div>
+                  <p>
+                    Автоматизирую рабочие процессы с&nbsp;помощью ИИ.
+                    В&nbsp;приложениях отвечаю за&nbsp;UI/UX и&nbsp;код. Для
+                    брендов создаю айдентику, виртуальные фотосессии
+                    и&nbsp;видео.
+                  </p>
+                </section>
+                <section className="experience" aria-label="Опыт">
+                  <ol>
+                    <li>
+                      <h3>ЗАО «ТГТ»</h3>
+                      <p>Специалист по работе с ИИ</p>
+                    </li>
+                    <li>
+                      <h3>Pro IT</h3>
+                      <p>Преподаватель ИИ и дизайна</p>
+                    </li>
+                    <li>
+                      <h3>Фриланс</h3>
+                      <p>Графический и UI/UX-дизайнер</p>
+                    </li>
+                  </ol>
+                </section>
               </div>
-              <p>
-                Автоматизирую рабочие процессы с&nbsp;помощью ИИ.
-                В&nbsp;приложениях отвечаю за&nbsp;UI/UX и&nbsp;код. Для брендов
-                создаю айдентику, виртуальные фотосессии и&nbsp;видео.
-              </p>
-            </section>
-            <section className="experience" aria-label="Опыт">
-              <ol>
-                <li>
-                  <h3>ЗАО «ТГТ»</h3>
-                  <p>Специалист по работе с ИИ</p>
-                </li>
-                <li>
-                  <h3>Pro IT</h3>
-                  <p>Преподаватель ИИ и дизайна</p>
-                </li>
-                <li>
-                  <h3>Фриланс</h3>
-                  <p>Графический и UI/UX-дизайнер</p>
-                </li>
-              </ol>
-            </section>
+            </div>
+            <footer inert={entering}>
+              <button className="jump" onClick={() => toProjects()}>
+                <span>К проектам</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="26"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                >
+                  <path d="M12 2v18M4 12l8 8 8-8" />
+                </svg>
+              </button>
+            </footer>
           </div>
-        ) : (
-          <>
-            <motion.article
-              className="copy"
-              aria-live="polite"
-              key={active}
-              initial={reduced ? false : { opacity: 0, y: direction * 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22 }}
-            >
-              <Tag project={p} />
-              <h1>{p.title}</h1>
-              <p className="desc">{p.desc}</p>
-              <Stack items={p.stack} />
-              <div
-                className="cta"
-                onPointerEnter={warmStrip}
-                onFocus={warmStrip}
-              >
-                <CaseButton onClick={() => open("case")} />
-                <button className="browse" onClick={() => zoom()}>
-                  Экраны <span>{p.screens.length}</span>
-                </button>
-              </div>
-              <div className="links">
-                <Link project={p} />
-              </div>
-            </motion.article>
-            <Stage
-              compact={compact}
-              active={active}
+          <Why />
+        </>
+      )}
+      <div
+        id="wrap"
+        ref={deck}
+        tabIndex={-1}
+        data-i={creative ? "creative" : active}
+        style={
+          {
+            "--accent": creative ? "#c0fa50" : p.accent,
+            "--haze": creative ? "106,126,85" : p.haze,
+          } as CSSProperties
+        }
+      >
+        <header>
+          <button
+            className="home-link"
+            onClick={() => (creative ? choose(projects.length - 1) : goHome())}
+          >
+            <ArrowLeft size={16} />
+            {creative ? "К проектам" : "На главную"}
+          </button>
+          <button
+            className="logo"
+            aria-label="Вернуться на главную"
+            title="На главную"
+            onClick={goHome}
+          >
+            <Brand />
+          </button>
+          <Tools contact={() => open("contacts")} />
+        </header>
+        <main
+          className={
+            creative ? (opened ? "studio spread" : "studio") : undefined
+          }
+        >
+          {creative ? (
+            <Creative
+              index={folderIndex}
               direction={direction}
-              zoom={zoom}
+              opened={opened}
+              setOpen={setOpen}
             />
-          </>
-        )}
-      </main>
-      <footer inert={opened || entering}>
-        {hero || why ? (
-          <button className="jump" onClick={() => choose(active + 1)}>
-            <span>{hero ? "Почему я?" : "К проектам"}</span>
+          ) : (
+            <>
+              <motion.article
+                className="copy"
+                aria-live="polite"
+                key={active}
+                initial={reduced ? false : { opacity: 0, y: direction * 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                <Tag project={p} />
+                <h1>{p.title}</h1>
+                <p className="desc">{p.desc}</p>
+                <Stack items={p.stack} />
+                <div
+                  className="cta"
+                  onPointerEnter={warmStrip}
+                  onFocus={warmStrip}
+                >
+                  <CaseButton onClick={() => open("case")} />
+                  <button className="browse" onClick={() => zoom()}>
+                    Экраны <span>{p.screens.length}</span>
+                  </button>
+                </div>
+                <div className="links">
+                  <Link project={p} />
+                </div>
+              </motion.article>
+              <Stage
+                compact={compact}
+                active={active}
+                direction={direction}
+                zoom={zoom}
+              />
+            </>
+          )}
+        </main>
+        <footer inert={opened}>
+          {" "}
+          <div className="ticker">
+            <nav aria-label={creative ? "Направления" : "Проекты"}>
+              {tabs.map(({ label, index }, i) => {
+                const target = creative ? projects.length + index : index;
+                return (
+                  <button
+                    key={label}
+                    onPointerEnter={() => prepare(target)}
+                    onFocus={() => prepare(target)}
+                    onClick={() =>
+                      creative && current === i
+                        ? openCreativeCase()
+                        : choose(target)
+                    }
+                    aria-current={i === current}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+          <div className="step">
+            <span className="count">
+              <b>{String(pos + 1).padStart(2, "0")}</b>
+              <span className="meter">
+                <i
+                  style={{
+                    width: 100 / total + "%",
+                    transform: "translateX(" + pos * 100 + "%)",
+                  }}
+                />
+              </span>
+              <em>{String(total).padStart(2, "0")}</em>
+            </span>
+            <button
+              className="round"
+              onClick={() =>
+                active === 0
+                  ? document
+                      .getElementById("why")
+                      ?.scrollIntoView({ behavior, block: "center" })
+                  : choose(active - 1, -1)
+              }
+              aria-label={
+                active === 0
+                  ? "Почему я?"
+                  : creative
+                    ? pos === 0
+                      ? "К проектам"
+                      : "Предыдущая папка"
+                    : "Предыдущий проект"
+              }
+            >
+              <ChevronUp strokeWidth={1.6} />
+            </button>
+            <button
+              className="round"
+              onClick={() => (last ? goHome() : choose(active + 1, 1))}
+              aria-label={
+                last
+                  ? "Вернуться на главную"
+                  : creative
+                    ? "Следующая папка"
+                    : active === projects.length - 1
+                      ? "К креативным проектам"
+                      : "Следующий проект"
+              }
+            >
+              {last ? (
+                <CornerLeftUp strokeWidth={1.6} />
+              ) : (
+                <ChevronDown strokeWidth={1.6} />
+              )}
+            </button>
+          </div>
+        </footer>
+        <dialog
+          aria-label={panel === "contacts" ? "Контакты" : p.title}
+          ref={modal}
+          onKeyDown={(e) => {
+            if (panel !== "zoom") return;
+            if (e.key === "Escape" && index >= 0) {
+              e.preventDefault();
+              select(-1);
+            }
+            if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+              e.preventDefault();
+              select(
+                index < 0
+                  ? e.key === "ArrowRight"
+                    ? 0
+                    : p.screens.length - 1
+                  : (index +
+                      (e.key === "ArrowLeft" ? -1 : 1) +
+                      p.screens.length) %
+                      p.screens.length,
+              );
+            }
+          }}
+          onClose={() => setPanel(null)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
+        >
+          <button
+            className="round close"
+            onClick={() => modal.current?.close()}
+            aria-label="Закрыть"
+          >
             <svg
               viewBox="0 0 24 24"
-              width="26"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.6"
             >
-              <path d="M12 2v18M4 12l8 8 8-8" />
+              <path d="m6 6 12 12M6 18 18 6" />
             </svg>
           </button>
-        ) : (
-          <>
-            <div className="ticker">
-              <nav aria-label={creative ? "Направления" : "Проекты"}>
-                {tabs.map(({ label, index }, i) => {
-                  const target = creative ? projects.length + index : index;
-                  return (
-                    <button
-                      key={label}
-                      onPointerEnter={() => prepare(target)}
-                      onFocus={() => prepare(target)}
-                      onClick={() =>
-                        creative && current === i
-                          ? openCreativeCase()
-                          : choose(target)
-                      }
-                      aria-current={i === current}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-            <div className="step">
-              <span className="count">
-                <b>{String(pos + 1).padStart(2, "0")}</b>
-                <span className="meter">
-                  <i
-                    style={{
-                      width: 100 / total + "%",
-                      transform: "translateX(" + pos * 100 + "%)",
-                    }}
-                  />
-                </span>
-                <em>{String(total).padStart(2, "0")}</em>
-              </span>
-              <button
-                className="round"
-                onClick={() => choose(active - 1, -1)}
-                aria-label={
-                  active === 0
-                    ? "Почему я?"
-                    : creative
-                      ? pos === 0
-                        ? "К проектам"
-                        : "Предыдущая папка"
-                      : "Предыдущий проект"
-                }
-              >
-                <ChevronUp strokeWidth={1.6} />
-              </button>
-              <button
-                className="round"
-                onClick={() => choose(last ? HOME : active + 1, last ? -1 : 1)}
-                aria-label={
-                  last
-                    ? "Вернуться на главную"
-                    : creative
-                      ? "Следующая папка"
-                      : active === projects.length - 1
-                        ? "К креативным проектам"
-                        : "Следующий проект"
-                }
-              >
-                {last ? (
-                  <CornerLeftUp strokeWidth={1.6} />
-                ) : (
-                  <ChevronDown strokeWidth={1.6} />
-                )}
-              </button>
-            </div>
-          </>
-        )}
-      </footer>
-      <dialog
-        aria-label={panel === "contacts" ? "Контакты" : p.title}
-        ref={modal}
-        onKeyDown={(e) => {
-          if (panel !== "zoom") return;
-          if (e.key === "Escape" && index >= 0) {
-            e.preventDefault();
-            select(-1);
-          }
-          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-            e.preventDefault();
-            select(
-              index < 0
-                ? e.key === "ArrowRight"
-                  ? 0
-                  : p.screens.length - 1
-                : (index +
-                    (e.key === "ArrowLeft" ? -1 : 1) +
-                    p.screens.length) %
-                    p.screens.length,
-            );
-          }
-        }}
-        onClose={() => setPanel(null)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
-      >
-        <button
-          className="round close"
-          onClick={() => modal.current?.close()}
-          aria-label="Закрыть"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          >
-            <path d="m6 6 12 12M6 18 18 6" />
-          </svg>
-        </button>
-        {panel === "contacts" ? (
-          <Contacts />
-        ) : panel === "case" ? (
-          <Case project={p} zoom={zoom} />
-        ) : panel === "zoom" ? (
-          <Gallery project={p} index={index} select={select} />
-        ) : null}
-      </dialog>
-    </div>
+          {panel === "contacts" ? (
+            <Contacts />
+          ) : panel === "case" ? (
+            <Case project={p} zoom={zoom} />
+          ) : panel === "zoom" ? (
+            <Gallery project={p} index={index} select={select} />
+          ) : null}
+        </dialog>
+      </div>
+    </>
   );
 }

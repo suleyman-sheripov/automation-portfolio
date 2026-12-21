@@ -18,10 +18,24 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
         : ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)
           ? -1
           : 0;
+      // Native keys can stop anywhere between the profile and first case.
+      if (
+        step &&
+        /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key) &&
+        canScrollPage(step)
+      )
+        return;
       if (step) {
         e.preventDefault();
         change(step);
       }
+    }
+    function canScrollPage(delta: number) {
+      const height = document.documentElement.scrollHeight;
+      return (
+        height > innerHeight + 4 &&
+        (delta > 0 ? scrollY + innerHeight < height - 2 : scrollY > 1)
+      );
     }
     function wheel(e: WheelEvent) {
       if (
@@ -30,10 +44,7 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
         Math.abs(e.deltaY) <= Math.abs(e.deltaX)
       )
         return;
-      const height = document.documentElement.scrollHeight;
-      const canScroll =
-        height > innerHeight + 4 &&
-        (e.deltaY > 0 ? scrollY + innerHeight < height - 2 : scrollY > 1);
+      const canScroll = canScrollPage(e.deltaY);
       const step = gesture(
         e.deltaY *
           (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1),

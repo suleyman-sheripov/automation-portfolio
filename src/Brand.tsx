@@ -170,6 +170,7 @@ export function OpeningMark({ finish }: { finish: () => void }) {
     frame = requestAnimationFrame(tick);
     const guard = setTimeout(finish, DRAW_MS + SETTLE_MS + 600);
     window.addEventListener("keydown", finish);
+    window.addEventListener("scroll", finish, { passive: true });
     window.addEventListener("resize", finish);
     return () => {
       cancelAnimationFrame(frame);
@@ -179,6 +180,7 @@ export function OpeningMark({ finish }: { finish: () => void }) {
       }
       clearTimeout(guard);
       window.removeEventListener("keydown", finish);
+      window.removeEventListener("scroll", finish);
       window.removeEventListener("resize", finish);
       mark.style.transform = "";
     };
