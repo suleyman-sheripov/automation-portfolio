@@ -41,7 +41,8 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
         canScroll,
         e.deltaMode !== 0,
       );
-      if (!canScroll && e.cancelable) e.preventDefault();
+      if ((!canScroll || gesture.isPaging()) && e.cancelable)
+        e.preventDefault();
       if (step) change(step);
     }
     function begin(e: TouchEvent) {
@@ -53,6 +54,9 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
       atBottom =
         folder ||
         scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    }
+    function cancel() {
+      down = undefined;
     }
     function end(e: TouchEvent) {
       if (!down || e.touches.length || !e.changedTouches.length) return;
@@ -73,11 +77,13 @@ export function useNavigation(blocked: boolean, move: (step: number) => void) {
     window.addEventListener("keydown", keys);
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("touchstart", begin, { passive: true });
+    window.addEventListener("touchcancel", cancel, { passive: true });
     window.addEventListener("touchend", end, { passive: true });
     return () => {
       window.removeEventListener("keydown", keys);
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", begin);
+      window.removeEventListener("touchcancel", cancel);
       window.removeEventListener("touchend", end);
     };
   }, [blocked]);

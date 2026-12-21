@@ -80,8 +80,8 @@ function Contacts() {
       <div className="tag">ИИ и автоматизация</div>
       <h2>Сулейман Шерипов</h2>
       <p>
-        Проектирую интерфейсы и разрабатываю приложения. Подключаю ИИ к задачам,
-        в которых важна проверка человеком.
+        Учусь в БГУ на прикладной информатике. Мой профиль —
+        веб-программирование и компьютерный дизайн.
       </p>
       <br />
       <a href="mailto:suleyman.sheripov@icloud.com">
@@ -221,7 +221,10 @@ export function App() {
     setDirection(d);
     setActive(next);
     if (active >= projects.length && next >= projects.length) {
-      document.querySelector("article")?.scrollIntoView({ block: "nearest" });
+      const folder = document.querySelector("article");
+      const bounds = folder?.getBoundingClientRect();
+      if (bounds && (bounds.bottom <= 0 || bounds.top >= innerHeight))
+        folder?.scrollIntoView({ block: "nearest" });
     } else window.scrollTo(0, 0);
   }
   const swipe = useNavigation(panel !== null || opened, (step) =>
@@ -324,10 +327,9 @@ export function App() {
                 <Brand />
               </div>
               <p>
-                Создаю Telegram-ботов и&nbsp;автоматизирую задачи с&nbsp;помощью
-                ИИ. Занимаюсь графическим и&nbsp;UI-дизайном.
-                Программирование&nbsp;— моя сильная сторона и&nbsp;основа учёбы
-                в&nbsp;БГУ.
+                Разрабатываю приложения и&nbsp;автоматизирую рабочие процессы
+                с&nbsp;помощью ИИ. Проектирую интерфейсы и&nbsp;пишу код. Для
+                брендов создаю айдентику и&nbsp;упаковку.
               </p>
             </section>
             <section className="experience" aria-labelledby="experience-title">

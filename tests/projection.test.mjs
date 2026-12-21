@@ -140,3 +140,31 @@ test("a short dip during one flick does not restart it", () => {
     [1, 0, 0, 0],
   );
 });
+
+test("a second finger push can build up over several wheel samples", () => {
+  const next = wheelGesture();
+  const times = [0, 60, 120, 136, 168, 180, 210];
+  assert.deepEqual(
+    [100, 40, 15, 4, 11, 35, 80].map((d, i) => next(d, times[i])),
+    [1, 0, 0, 0, 0, 1, 0],
+  );
+});
+test("isolated dips, noise and direction bounce are not fresh gestures", () => {
+  const next = wheelGesture();
+  const times = [0, 30, 50, 150, 165, 185, 210, 220];
+  assert.deepEqual(
+    [100, 5, 28, 4, 50, -15, -10, 45].map((d, i) => next(d, times[i])),
+    [1, 0, 0, 0, 0, 0, 0, 0],
+  );
+  assert.equal(next(-25, 240), 0);
+  assert.equal(next(-18, 255), -1);
+});
+test("a slide's momentum does not scroll the next slide's content", () => {
+  const next = wheelGesture();
+  assert.equal(next(100, 0), 1);
+  assert.equal(next(80, 16, true), 0);
+  assert.equal(next.isPaging(), true);
+  assert.equal(next(72, 200, true), 0);
+  assert.equal(next.isPaging(), false);
+  assert.equal(next(56, 220), 0);
+});
