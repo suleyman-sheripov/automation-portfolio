@@ -1270,22 +1270,6 @@ body {
     margin: 0.15em 0 0.06em;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .intro p,
-  .intro h1,
-  .experience {
-    animation: revealProfile 0.45s 0.13s ease-out backwards;
-  }
-  .experience {
-    animation-delay: 0.21s;
-  }
-  @keyframes revealProfile {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-}
 .wordmark svg,
 .logo svg {
   width: 100%;
@@ -1357,20 +1341,6 @@ body {
     grid-template-columns: 1fr;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .wordmark {
-    animation: revealMark 0.52s ease-out;
-  }
-  @keyframes revealMark {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-}
-
 .panel .how {
   font-size: clamp(17px, 2vw, 21px);
   margin: 0 0 16px;
@@ -1834,5 +1804,74 @@ body {
   }
   #wrap .experience ol {
     font-size: 13px;
+  }
+}
+#wrap .intro .wordmark {
+  margin-bottom: 0;
+  line-height: 0;
+}
+.wordmark svg {
+  display: block;
+}
+.role-line {
+  font-size: clamp(14px, 1.08vw, 18px);
+  line-height: 1.35;
+  color: #c1bdce;
+  letter-spacing: 0.025em;
+  margin: 12px 0 clamp(17px, 2.4svh, 27px);
+}
+.role-line span {
+  color: var(--accent);
+}
+@media (max-width: 740px) {
+  .role-line {
+    font-size: 13px;
+    margin: 9px 0 16px;
+  }
+}
+@media (max-width: 740px) and (max-height: 695px) {
+  .role-line {
+    font-size: 12px;
+    margin: 7px 0 11px;
+  }
+}
+.drawing {
+  position: relative;
+  z-index: 6;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.skip-intro {
+  position: absolute;
+  z-index: 9;
+  right: var(--side);
+  bottom: max(18px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  font-size: 13px;
+  color: #acaaba;
+}
+.skip-intro:hover {
+  color: white;
+}
+#wrap[data-opening]
+  :is(header, footer, .experience, .intro h1, .intro p, .role-line) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #wrap[data-i="-1"]:not([data-opening])
+    :is(header, footer, .experience, .intro h1, .intro p, .role-line) {
+    animation: revealProfile 0.43s cubic-bezier(0.2, 0.72, 0.2, 1) backwards;
+  }
+  #wrap[data-i="-1"]:not([data-opening]) .experience {
+    animation-delay: 0.08s;
+  }
+  #wrap[data-i="-1"]:not([data-opening]) footer {
+    animation-delay: 0.14s;
+  }
+  @keyframes revealProfile {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }

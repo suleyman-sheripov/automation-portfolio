@@ -17,10 +17,16 @@ import {
 } from "./Creative";
 import theme from "./style.css?inline";
 const behance = "https://www.behance.net/suleymasheripov";
-import { useState, useRef, useEffect, type CSSProperties } from "react";
+import {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+  type CSSProperties,
+} from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Gallery, Strip } from "./Gallery";
-import { Brand } from "./Brand";
+import { Brand, OpeningMark } from "./Brand";
 import { Stage } from "./Stage";
 import { projects, root, type Project } from "./projects";
 import { CaseButton } from "./CaseButton";
@@ -177,24 +183,26 @@ function Why() {
       <h1 id="why-title">Почему я?</h1>
       <div className="reasons">
         <section>
-          <h2>От макета до кода</h2>
+          <h2>Автоматизация с&nbsp;ИИ</h2>
           <p>
-            Сам собираю рабочий прототип. Так можно проверить идею
-            и&nbsp;поправить интерфейс ещё до&nbsp;запуска.
+            Разбираю процесс по&nbsp;шагам и&nbsp;связываю сервисы. ИИ извлекает
+            данные из&nbsp;файлов и&nbsp;готовит черновик, человек проверяет
+            результат.
           </p>
         </section>
         <section>
-          <h2>Автоматизация с ИИ</h2>
+          <h2>UI/UX и&nbsp;разработка</h2>
           <p>
-            В&nbsp;Taskbook ИИ готовит задания на&nbsp;неделю. Учитель проверяет
-            их и&nbsp;решает, что отправить классу.
+            Продумываю путь от&nbsp;первого действия до&nbsp;результата.
+            Проектирую экраны и&nbsp;сам превращаю макет в&nbsp;работающее
+            приложение.
           </p>
         </section>
         <section>
-          <h2>Объясняю на практике</h2>
+          <h2>Графический дизайн</h2>
           <p>
-            Преподавал ИИ и&nbsp;дизайн более чем 50&nbsp;ученикам. Для коллег
-            в&nbsp;ТГТ подготовил гайд «Виртуальная фотостудия».
+            Подбираю типографику, цвет и&nbsp;стиль изображений, чтобы бренд
+            узнавали на&nbsp;упаковке, в&nbsp;каталоге и&nbsp;в&nbsp;видео.
           </p>
         </section>
       </div>
@@ -203,6 +211,11 @@ function Why() {
 }
 export function App() {
   const reduced = useReducedMotion();
+  const [opening, setOpening] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const finishOpening = useCallback(() => setOpening(false), []);
+  const entering = opening && !reduced;
   const [opened, setOpen] = useState(false);
   // Keep consecutive wheel events in sync even before React paints.
   const cursor = useRef(HOME);
@@ -253,6 +266,7 @@ export function App() {
       next >= projects.length + creativeCount
     )
       return;
+    finishOpening();
     cursor.current = next;
     setOpen(false);
     setDirection(d);
@@ -280,6 +294,7 @@ export function App() {
   return (
     <div
       id="wrap"
+      data-opening={entering || undefined}
       data-i={hero ? "-1" : why ? "why" : creative ? "creative" : active}
       style={
         {
@@ -289,7 +304,12 @@ export function App() {
       }
     >
       <style>{theme}</style>
-      <header>
+      {entering && (
+        <button className="skip-intro" onClick={finishOpening}>
+          Пропустить
+        </button>
+      )}
+      <header inert={entering}>
         {!hero && (
           <>
             <button
@@ -368,14 +388,20 @@ export function App() {
           <div className="profile">
             <section className="intro" aria-labelledby="profile-name">
               <h1 id="profile-name">Сулейман Шерипов</h1>
-              <div className="wordmark">
-                <Brand />
+              {entering ? (
+                <OpeningMark finish={finishOpening} />
+              ) : (
+                <div className="wordmark">
+                  <Brand />
+                </div>
+              )}
+              <div className="role-line" lang="en">
+                AI Automation <span>&amp;</span> Creative Design
               </div>
               <p>
-                Совмещаю UI/UX-дизайн и&nbsp;разработку приложений. Продумываю
-                сценарии, проектирую интерфейсы и&nbsp;пишу код. Автоматизирую
-                рабочие процессы с&nbsp;помощью ИИ. Для брендов создаю айдентику
-                и&nbsp;упаковку.
+                Автоматизирую рабочие процессы с&nbsp;помощью ИИ.
+                В&nbsp;приложениях отвечаю за&nbsp;UI/UX и&nbsp;код. Для брендов
+                создаю айдентику, виртуальные фотосессии и&nbsp;видео.
               </p>
             </section>
             <section className="experience" aria-label="Опыт">
@@ -432,7 +458,7 @@ export function App() {
           </>
         )}
       </main>
-      <footer inert={opened}>
+      <footer inert={opened || entering}>
         {hero || why ? (
           <button className="jump" onClick={() => choose(active + 1)}>
             <span>{hero ? "Почему я?" : "К проектам"}</span>
