@@ -112,8 +112,8 @@ export function Strip({ project, select }: Omit<Props, "index">) {
                   sizes: "(max-width:780px) 85vw, min(46vw, 46svh, 495px)",
                 }
               : {})}
-            width={project.title === "Taskbook" ? 780 : 1440}
-            height={project.title === "Taskbook" ? 1688 : 900}
+            width={project.title === "Taskbook" ? 852 : 1440}
+            height={project.title === "Taskbook" ? 1846 : 900}
           />
           <span>
             <b>0{i + 1}</b> {label}

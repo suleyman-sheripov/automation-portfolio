@@ -19,7 +19,7 @@
         !navigator.connection?.saveData &&
         !["slow-2g", "2g"].includes(navigator.connection?.effectiveType)
       ) {
-        for (const screen of ["plan", "edit"]) {
+        for (const screen of ["taskbook-plan", "taskbook-poll"]) {
           const preload = document.createElement("link");
           preload.rel = "preload";
           preload.as = "image";

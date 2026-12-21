@@ -240,8 +240,8 @@ export function model(active: number) {
       part(root, new SphereGeometry(r, 32, 20), "lilac", x, y, z);
     }
   } else if (active === 0) {
-    phone(root, -1, "plan");
-    phone(root, 1, "edit");
+    phone(root, -1, "taskbook-plan");
+    phone(root, 1, "taskbook-poll");
   } else {
     for (const side of [-1, 1]) {
       const item = new Group();

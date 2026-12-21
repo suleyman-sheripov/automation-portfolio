@@ -8,7 +8,10 @@ test("preloads match both visible screens, then only creative covers", () => {
   const covers = ["first.webp", "next.webp"];
   const images = (i) => stageImages(i, projects, covers, true);
   assert.deepEqual(images(-1), []);
-  assert.deepEqual(images(0), [screenURL("plan"), screenURL("edit")]);
+  assert.deepEqual(images(0), [
+    screenURL("taskbook-plan"),
+    screenURL("taskbook-poll"),
+  ]);
   assert.deepEqual(images(3), [
     screenURL("goods-team"),
     screenURL("goods-home", true),

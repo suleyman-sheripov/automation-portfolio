@@ -230,7 +230,7 @@ const phones = () => {
         rear,
         phone(
           "back",
-          '<image href="./screens/edit.webp" x="-0.5" y="0" width="321" height="670" preserveAspectRatio="none"/>',
+          '<image href="./screens/taskbook-poll.webp" x="-0.5" y="0" width="321" height="670" preserveAspectRatio="none"/>',
         ),
       ) +
       "</g>" +
@@ -245,7 +245,7 @@ const phones = () => {
             front,
             phone(
               "front",
-              '<image href="./screens/plan.webp" x="-0.5" y="0" width="321" height="670" preserveAspectRatio="none"/>',
+              '<image href="./screens/taskbook-plan.webp" x="-0.5" y="0" width="321" height="670" preserveAspectRatio="none"/>',
             ),
           ),
         'class="float"',

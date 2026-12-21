@@ -143,7 +143,7 @@ function Case({
         </button>
       )}
       {project.title === "Taskbook" && (
-        <p className="demo-caption">Демоэкраны Taskbook</p>
+        <p className="demo-caption">Экраны приложения и бота</p>
       )}
       <Strip project={project} select={zoom} />
       <details className="case-details">
@@ -324,8 +324,10 @@ export function App() {
                 <Brand />
               </div>
               <p>
-                Создаю ботов для Telegram, автоматизирую рабочие задачи
-                с&nbsp;помощью ИИ и&nbsp;проектирую интерфейсы.
+                Создаю Telegram-ботов и&nbsp;автоматизирую задачи с&nbsp;помощью
+                ИИ. Занимаюсь графическим и&nbsp;UI-дизайном.
+                Программирование&nbsp;— моя сильная сторона и&nbsp;основа учёбы
+                в&nbsp;БГУ.
               </p>
             </section>
             <section className="experience" aria-labelledby="experience-title">

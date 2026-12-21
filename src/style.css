@@ -1297,7 +1297,8 @@ body {
     min-height: 82px;
   }
   .profile {
-    gap: 22px;
+    padding: 0;
+    gap: 18px;
   }
   #wrap .wordmark {
     margin: 11px 0;
@@ -1305,7 +1306,7 @@ body {
   }
   .intro p {
     font-size: 15px;
-    line-height: 1.35;
+    line-height: 1.31;
   }
   .experience h3 {
     font-size: 1.17em;

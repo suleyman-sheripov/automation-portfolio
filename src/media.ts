@@ -27,7 +27,7 @@ export function stageImages(
     return cover ? [cover] : [];
   }
   const screens = projects[index].screens;
-  return (index === 0 ? screens.slice(1, 3) : screens.slice(0, 2)).map(([id]) =>
+  return (index === 0 ? screens.slice(2, 4) : screens.slice(0, 2)).map(([id]) =>
     screenURL(id, compact),
   );
 }
