@@ -168,3 +168,44 @@ test("a slide's momentum does not scroll the next slide's content", () => {
   assert.equal(next.isPaging(), false);
   assert.equal(next(56, 220), 0);
 });
+
+test("two distinct quick wheel strokes advance twice, in either direction", () => {
+  for (const gap of [80, 85, 90, 100, 110, 120])
+    for (const dir of [1, -1]) {
+      const next = wheelGesture();
+      assert.deepEqual(
+        [
+          next(dir * 100, 0),
+          next(dir * 100, 16),
+          next(dir * 100, 16 + gap),
+          next(dir * 100, 32 + gap),
+        ],
+        [dir, 0, dir, 0],
+      );
+    }
+});
+test("a second trackpad stroke can start before momentum drops to single digits", () => {
+  for (const dir of [1, -1]) {
+    const next = wheelGesture();
+    assert.deepEqual(
+      [60, 100, 81, 50, 27, 19, 23, 48, 69, 55, 18, 4].map((d, i) =>
+        next(d * dir, i * 16),
+      ),
+      [dir, 0, 0, 0, 0, 0, 0, dir, 0, 0, 0, 0],
+    );
+  }
+});
+test("a fading tail across a delayed frame still belongs to the first gesture", () => {
+  const next = wheelGesture();
+  assert.deepEqual(
+    [
+      next(120, 0),
+      next(56, 90),
+      next(26, 180),
+      next(18, 270),
+      next(7, 360),
+      next(80, 415),
+    ],
+    [1, 0, 0, 0, 0, 1],
+  );
+});
